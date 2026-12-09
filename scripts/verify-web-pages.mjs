@@ -8,7 +8,8 @@
 //
 //   shared   — the functions demo.html takes from verify.html are the same text.
 //   jws      — verify.html and demo.html: the key's own alg label, the header's
-//              alg, the key type, the exact compact form, a changed signature.
+//              alg, crit (RFC 7515 §4.1.11), the key type, the exact compact
+//              form, a changed signature.
 //   offers   — the same signed offers through verify.html's and demo.html's
 //              whole flow. Neither page may show an offer as safe to quote or
 //              offer a booking link where the other does not, and a valid
@@ -304,6 +305,14 @@ const demoLog = (p) => p.el("log").children.map((c) => c.innerHTML).join("\n");
     check(`jws ${page}: an empty part is refused`, !(await run(jws.split(".").slice(0, 2).join(".") + ".", [node.pub])));
     check(`jws ${page}: a changed signature is refused`, !(await run(jws.slice(0, -8) + (jws.endsWith("AAAAAAAA") ? "BBBBBBBB" : "AAAAAAAA"), [node.pub])));
     check(`jws ${page}: another key with the same kid does not verify`, !(await run(jws, [{ ...log.pub, kid: node.kid }])));
+    // RFC 7515 §4.1.11: P00, an extension crit does not list, is ignored; P09,
+    // the same extension listed in crit, is refused, and so is a malformed crit.
+    const ext = { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic" };
+    check(`jws ${page}: P00, an extension crit does not list, verifies`, await run(await node.sign(payload, ext), [node.pub]));
+    check(`jws ${page}: P09, the same extension listed in crit, is refused`, !(await run(await node.sign(payload, { ...ext, crit: ["x-judge"] }), [node.pub])));
+    for (const crit of [[], "x-judge", [7], ["x-judge", "x-judge"], ["kid"], ["x-absent"], null]) {
+      check(`jws ${page}: crit ${JSON.stringify(crit)} is refused`, !(await run(await node.sign(payload, { ...ext, crit }), [node.pub])));
+    }
   }
 }
 
@@ -340,6 +349,8 @@ const OFFERS = [
   ["no returned offer beside the signature", { changeEnvelope: (e) => delete e.offer }, false],
   ["signed by a key labelled ES256", { key: relabel(node.pub, "ES256") }, false],
   ["signed with header alg none", { header: { alg: "none", kid: node.kid } }, false],
+  ["P00: an extension header parameter crit does not list", { header: { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic" } }, true],
+  ["P09: the same extension listed in crit", { header: { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic", crit: ["x-judge"] } }, false],
   ["the discovery document names another domain", { discovery: { ...DISCOVERY, canonical_domain: "other.example" } }, false],
   ["the discovery document declares another version", { discovery: { ...DISCOVERY, protocol_version: "9.9" } }, false],
   ["the offer endpoint is on another domain", { discovery: { ...DISCOVERY, verified_stay_offer_endpoint: "https://other.example/api/verified-stay-offer" } }, false],

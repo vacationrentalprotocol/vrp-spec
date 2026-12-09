@@ -54,6 +54,37 @@ export function signOffer(offer, { kid = KID } = {}) {
   return `${signingInput}.${b64url(signature)}`;
 }
 
+// RFC 7515 §4.1.11: `crit` lists extension Header Parameters the recipient
+// MUST understand and support; if any listed extension is not understood and
+// supported, the JWS is invalid. This verifier understands no extension, so
+// the list below is empty and any listed extension is refused. A malformed
+// `crit` (not a non-empty array of unique strings, a name defined by RFC 7515
+// or RFC 7518 for JWS, or a name absent from the header) is refused as well,
+// as §4.1.11 allows a recipient to do. A header without `crit` is unaffected,
+// and an extension that is present but not listed in `crit` is ignored, as
+// before.
+export const UNDERSTOOD_CRIT_EXTENSIONS = Object.freeze([]);
+const JWS_DEFINED_HEADER_NAMES = Object.freeze([
+  "alg", "jku", "jwk", "kid", "x5u", "x5c", "x5t", "x5t#S256", "typ", "cty", "crit",
+]);
+
+/** Returns null when `crit` is absent or acceptable, otherwise why not. */
+export function critProblem(header) {
+  if (header === null || typeof header !== "object" || !Object.prototype.hasOwnProperty.call(header, "crit")) return null;
+  const crit = header.crit;
+  if (!Array.isArray(crit) || crit.length === 0) return "crit is not a non-empty array";
+  const seen = new Set();
+  for (const name of crit) {
+    if (typeof name !== "string") return "crit lists a non-string";
+    if (seen.has(name)) return `crit lists ${name} twice`;
+    seen.add(name);
+    if (JWS_DEFINED_HEADER_NAMES.includes(name)) return `crit lists ${name}, a name RFC 7515 defines`;
+    if (!Object.prototype.hasOwnProperty.call(header, name)) return `crit lists ${name}, absent from the header`;
+    if (!UNDERSTOOD_CRIT_EXTENSIONS.includes(name)) return `crit lists ${name}, an extension this verifier does not understand`;
+  }
+  return null;
+}
+
 // Verify a compact JWS against a JWKS, resolving the key by the header `kid`.
 // Returns { valid, reason, header, payload }.
 export function verifyCompactJws(compactJws, jwksDoc) {
@@ -68,6 +99,8 @@ export function verifyCompactJws(compactJws, jwksDoc) {
     return { valid: false, reason: "malformed_header" };
   }
   if (header.alg !== "EdDSA") return { valid: false, reason: "unexpected_alg" };
+  // RFC 7515 §4.1.11 (see critProblem above): checked before any key is used.
+  if (critProblem(header) !== null) return { valid: false, reason: "unsupported_crit", header };
 
   const jwk = (jwksDoc.keys || []).find((k) => k.kid === header.kid);
   if (!jwk) return { valid: false, reason: "kid_not_in_jwks" };

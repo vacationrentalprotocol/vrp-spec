@@ -8,7 +8,8 @@
 //
 //   shared   — the functions demo.html takes from verify.html are the same text.
 //   jws      — verify.html and demo.html: the key's own alg label, the header's
-//              alg, the key type, the exact compact form, a changed signature.
+//              alg, crit (RFC 7515 §4.1.11), the key type, the exact compact
+//              form, a changed signature.
 //   offers   — the same signed offers through verify.html's and demo.html's
 //              whole flow. Neither page may show an offer as safe to quote or
 //              offer a booking link where the other does not, and a valid
@@ -304,6 +305,14 @@ const demoLog = (p) => p.el("log").children.map((c) => c.innerHTML).join("\n");
     check(`jws ${page}: an empty part is refused`, !(await run(jws.split(".").slice(0, 2).join(".") + ".", [node.pub])));
     check(`jws ${page}: a changed signature is refused`, !(await run(jws.slice(0, -8) + (jws.endsWith("AAAAAAAA") ? "BBBBBBBB" : "AAAAAAAA"), [node.pub])));
     check(`jws ${page}: another key with the same kid does not verify`, !(await run(jws, [{ ...log.pub, kid: node.kid }])));
+    // RFC 7515 §4.1.11: P00, an extension crit does not list, is ignored; P09,
+    // the same extension listed in crit, is refused, and so is a malformed crit.
+    const ext = { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic" };
+    check(`jws ${page}: P00, an extension crit does not list, verifies`, await run(await node.sign(payload, ext), [node.pub]));
+    check(`jws ${page}: P09, the same extension listed in crit, is refused`, !(await run(await node.sign(payload, { ...ext, crit: ["x-judge"] }), [node.pub])));
+    for (const crit of [[], "x-judge", [7], ["x-judge", "x-judge"], ["kid"], ["x-absent"], null]) {
+      check(`jws ${page}: crit ${JSON.stringify(crit)} is refused`, !(await run(await node.sign(payload, { ...ext, crit }), [node.pub])));
+    }
   }
 }
 
@@ -340,6 +349,8 @@ const OFFERS = [
   ["no returned offer beside the signature", { changeEnvelope: (e) => delete e.offer }, false],
   ["signed by a key labelled ES256", { key: relabel(node.pub, "ES256") }, false],
   ["signed with header alg none", { header: { alg: "none", kid: node.kid } }, false],
+  ["P00: an extension header parameter crit does not list", { header: { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic" } }, true],
+  ["P09: the same extension listed in crit", { header: { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic", crit: ["x-judge"] } }, false],
   ["the discovery document names another domain", { discovery: { ...DISCOVERY, canonical_domain: "other.example" } }, false],
   ["the discovery document declares another version", { discovery: { ...DISCOVERY, protocol_version: "9.9" } }, false],
   ["the offer endpoint is on another domain", { discovery: { ...DISCOVERY, verified_stay_offer_endpoint: "https://other.example/api/verified-stay-offer" } }, false],
@@ -607,7 +618,7 @@ const LOG_ID = "did:web:log.example";
 const INNER = await node.sign(offerFor("2027-01-27", "2027-01-29", 2));
 const INNER_BROKEN = INNER.slice(0, -8) + (INNER.endsWith("AAAAAAAA") ? "BBBBBBBB" : "AAAAAAAA");
 const attestation = (layer, signature, from = NOW - 60000, until = NOW + 540000) => ({ layer, ...(signature === undefined ? {} : { signature }), valid_from: iso(from), valid_until: iso(until) });
-async function receiptPage({ change, nodeKey = node.pub, logKey = log.pub, leaves = 1, proofTreeSize, headTreeSize, withProof = true, holdKeys } = {}) {
+async function receiptPage({ change, nodeKey = node.pub, logKey = log.pub, leaves = 1, proofTreeSize, headTreeSize, withProof = true, holdKeys, receiptHeader, sthHeader } = {}) {
   const receipt = {
     vrp_receipt_version: "1.0",
     subject: { node: HOST, property_name: "Test stay", check_in: "2027-01-27", check_out: "2027-01-29", guests_count: 2, total_price: 1200, currency: "EUR" },
@@ -615,7 +626,7 @@ async function receiptPage({ change, nodeKey = node.pub, logKey = log.pub, leave
     attestations: [attestation("offer", INNER)],
   };
   if (change) change(receipt);
-  const jws = await node.sign(receipt);
+  const jws = await node.sign(receipt, receiptHeader);
   const artifact = "sha256:" + createHash("sha256").update(jws).digest("hex");
   const leaf = sha256([0], artifact);
   const other = sha256([0], "sha256:another-artifact");
@@ -624,7 +635,7 @@ async function receiptPage({ change, nodeKey = node.pub, logKey = log.pub, leave
   const proof = {
     inclusion: { leaf_index: 0, tree_size: proofTreeSize ?? leaves, audit_path: leaves === 1 ? [] : [other.toString("base64url")] },
     signed_tree_head: sth,
-    signature: { jws: await log.sign(sth) },
+    signature: { jws: await log.sign(sth, sthHeader) },
   };
   const { kid: logKid, ...logJwk } = logKey;
   const p = load("verify-receipt.html", {
@@ -710,6 +721,44 @@ const isGreen = (r) => /\bpass\b/.test(r.cls) && r.verdict.startsWith("VERIFIED"
   const noneExpired = await receiptRun({ withProof: false, change: (r) => ((r.attestations[0].valid_from = iso(NOW - 1200000)), (r.attestations[0].valid_until = iso(NOW - 600000))) });
   check("receipts: no proof and an expired attestation — both are said", noneExpired.verdict.startsWith("SIGNATURE VERIFIED") && /1 of 1 attestation is outside its validity period now/.test(noneExpired.verdict), noneExpired.verdict);
   check("receipts: the period is called what it is, and nothing is said about the booking", /validity period the attestation itself carries/.test(expired.verdict) && !/promise in force|no longer|cancel/i.test(expired.verdict), expired.verdict);
+}
+
+// RFC 7515 §4.1.11 on the receipt page: one verifyJws checks the receipt, each
+// attestation and the log's signed tree head. P00, an extension crit does not
+// list, is ignored in each; P09, the same extension listed in crit, is refused
+// in each, and the page says so for the part that was checked.
+{
+  const ext = (kid) => ({ alg: "EdDSA", kid, "x-judge": "synthetic" });
+  const crit = (kid) => ({ ...ext(kid), crit: ["x-judge"] });
+  const inner = async (header) => node.sign(offerFor("2027-01-27", "2027-01-29", 2), header);
+
+  const r00 = await receiptRun({ receiptHeader: ext(node.kid) });
+  check("receipts crit, receipt P00: an extension crit does not list — VERIFIED", isGreen(r00), r00.verdict);
+  const r09 = await receiptRun({ receiptHeader: crit(node.kid) });
+  check("receipts crit, receipt P09: listed in crit — NOT VERIFIED, and the page names crit", !isGreen(r09) && r09.verdict.startsWith("NOT VERIFIED") && /\bfail\b/.test(r09.cls) && /crit/.test(r09.verdict + r09.rows), r09.verdict);
+  for (const c of [[], "x-judge", [7], ["x-judge", "x-judge"], ["kid"], ["x-absent"], null]) {
+    const r = await receiptRun({ receiptHeader: { ...ext(node.kid), crit: c } });
+    check(`receipts crit, receipt: crit ${JSON.stringify(c)} — NOT VERIFIED`, r.verdict.startsWith("NOT VERIFIED"), r.verdict);
+  }
+
+  const INNER00 = await inner(ext(node.kid));
+  const INNER09 = await inner(crit(node.kid));
+  const a00 = await receiptRun({ change: (x) => (x.attestations = [attestation("offer", INNER00)]) });
+  check("receipts crit, attestation P00 — VERIFIED", isGreen(a00), a00.verdict);
+  same("receipts crit, attestation P00: green as the reference verifier has it", isGreen(a00), a00.reference.fully_verified);
+  const a09 = await receiptRun({ change: (x) => (x.attestations = [attestation("offer", INNER09), attestation("second", INNER)]) });
+  check("receipts crit, attestation P09 first, a good one second — NOT VERIFIED", a09.verdict.startsWith("NOT VERIFIED") && /\bfail\b/.test(a09.cls), a09.verdict);
+  const row1 = a09.rows.split("\n").find((l) => l.includes("Attestation 1 (")) ?? "";
+  const row2 = a09.rows.split("\n").find((l) => l.includes("Attestation 2 (")) ?? "";
+  check("receipts crit, attestation P09: its own row says it does not verify", /does not verify/.test(row1), row1);
+  check("receipts crit, attestation P09: the good attestation beside it is still shown as verified", /inside its validity period/.test(row2), row2);
+  same("receipts crit, attestation P09: the reference verifier has attestation 1 invalid", a09.reference.attestations[0].status, "invalid");
+  same("receipts crit, attestation P09: … and attestation 2 verified", a09.reference.attestations[1].status, "verified");
+
+  const s00 = await receiptRun({ sthHeader: ext(log.kid) });
+  check("receipts crit, signed tree head P00 — anchored, VERIFIED", isGreen(s00), s00.verdict);
+  const s09 = await receiptRun({ sthHeader: crit(log.kid) });
+  check("receipts crit, signed tree head P09 — signature verified, not anchored, not green", !isGreen(s09) && s09.verdict.startsWith("SIGNATURE VERIFIED") && /not anchored/.test(s09.verdict), s09.verdict);
 }
 
 // receipt-v1 §6, partial verification: each attestation has its own answer, and

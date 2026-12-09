@@ -298,6 +298,8 @@ export function verifyAttestationJws(compactJws, didDocument) {
   }
   if (header.typ !== "vc+jwt") return { valid: false, reason: "unexpected_typ", header };
   if (header.alg !== "EdDSA") return { valid: false, reason: "unexpected_alg", header };
+  // RFC 7515 §4.1.11 (see critProblem above): checked before any key is used.
+  if (critProblem(header) !== null) return { valid: false, reason: "unsupported_crit", header };
 
   const method = (didDocument.verificationMethod || []).find((vm) => vm.id === header.kid);
   if (!method) return { valid: false, reason: "kid_not_in_did_document", header };

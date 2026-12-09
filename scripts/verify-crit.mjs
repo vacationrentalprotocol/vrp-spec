@@ -1,8 +1,9 @@
 // RFC 7515 §4.1.11 (`crit`) in the reference verifiers, offline.
 //
-// The two Node verifiers of this repository, scripts/conformance.mjs
-// (verifyCompactJws) and lib/vrp-jws.mjs (verifyCompactJws), are given the
-// same signed offer three ways, signed here with the deterministic conformance
+// The Node verifiers of this repository, scripts/conformance.mjs
+// (verifyCompactJws, and verifyAttestationJws for attestations) and
+// lib/vrp-jws.mjs (verifyCompactJws), are given the same signed document
+// three ways, signed here with the deterministic conformance
 // test key (never a production key):
 //
 //   P00 — the header carries an extension parameter, "x-judge", that `crit`
@@ -18,7 +19,11 @@
 // Run directly or via `npm test`:  node scripts/verify-crit.mjs
 
 import { sign } from "node:crypto";
-import { baseOffer, jwks, KID, privateKey, verifyCompactJws } from "./conformance.mjs";
+import { readFileSync } from "node:fs";
+import {
+  baseOffer, jwks, KID, privateKey, verifyCompactJws,
+  ATTESTATION_CREDENTIALS, attestationJwsHeader, signCredential, verifyAttestationJws,
+} from "./conformance.mjs";
 import { verifyCompactJws as libVerify } from "../lib/vrp-jws.mjs";
 
 const failures = [];
@@ -78,6 +83,24 @@ for (const [name, header] of MALFORMED) {
   const r = verifyCompactJws(signWith(header), jwks());
   check(`reference: crit ${name} is refused as unsupported_crit`, r.valid === false && r.reason === "unsupported_crit", JSON.stringify(r.reason));
   check(`lib/vrp-jws.mjs: crit ${name} is refused`, /critical/i.test(libResult(signWith(header))), libResult(signWith(header)));
+}
+
+// Attestations: verifyAttestationJws, with the deterministic attestation test
+// key and the committed did:web document and payload (read, never changed).
+{
+  const read = (rel) => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), "utf8"));
+  const did = read("examples/conformance/attestations/did-web-document.v0.1.json");
+  const credential = read(ATTESTATION_CREDENTIALS[0].payloadPath);
+  const aHeader = { ...attestationJwsHeader(), "x-judge": "synthetic" };
+  const a00 = verifyAttestationJws(signCredential(credential, { header: aHeader }), did);
+  check("attestation P00: an extension crit does not list is ignored, the credential verifies", a00.valid === true && a00.reason === null, JSON.stringify(a00.reason));
+  const a09 = verifyAttestationJws(signCredential(credential, { header: { ...aHeader, crit: ["x-judge"] } }), did);
+  check("attestation P09: the same extension listed in crit is refused as unsupported_crit", a09.valid === false && a09.reason === "unsupported_crit", JSON.stringify(a09.reason));
+  for (const [name, header] of MALFORMED) {
+    const { alg, typ, kid, ...rest } = header;
+    const r = verifyAttestationJws(signCredential(credential, { header: { ...attestationJwsHeader(), ...rest } }), did);
+    check(`attestation: crit ${name} is refused as unsupported_crit`, r.valid === false && r.reason === "unsupported_crit", JSON.stringify(r.reason));
+  }
 }
 
 // Order: crit is checked before any key is used, so a P09 whose kid the JWKS

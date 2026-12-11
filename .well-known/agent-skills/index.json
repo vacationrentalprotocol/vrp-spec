@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "vrp-verify-stay-offer",
+      "type": "skill-md",
+      "description": "Verify a host-signed VRP verified stay offer and hand the guest to that host domain's own booking URL. Use when the task is to verify, quote, or book a vacation stay on a known vacation-rental host domain (given by the user, a link, or earlier context). The whole procedure runs against the host-owned domain — discovery at /.well-known/vacation-rental.json, Ed25519/JWKS signature check, then the signed offer's own direct booking URL. Not for hotels, flights, OTA marketplace browsing, or unsigned price comparisons.",
+      "url": "https://vacationrentalprotocol.com/skills/vrp-verify-stay-offer/SKILL.md",
+      "digest": "sha256:bb168b9450f4e85bb77b017c5a44ae41364f4474aa60a34bd104b372cc0c5dbf"
+    }
+  ]
+}

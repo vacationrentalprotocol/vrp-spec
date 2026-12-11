@@ -6,8 +6,11 @@
 // - middleware.js answers Markdown only when text/markdown is preferred, and
 //   every twin it can name for a published page exists in the repository
 // - the HTML paths it covers send Vary: Accept (vercel.json)
+// - /.well-known/api-catalog (RFC 9727) and /.well-known/agent-skills/index.json
+//   point only at files in this repository, and every skill digest matches
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { prefersMarkdown, markdownTwin, config } from "../middleware.js";
 
 let failed = 0;
@@ -54,6 +57,44 @@ const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
 for (const source of config.matcher) {
   const rule = vercel.headers.find((h) => h.source === source && h.headers.some((x) => x.key === "Vary" && /Accept/.test(x.value)));
   ok(Boolean(rule), `vercel.json sends Vary: Accept on ${source}`);
+}
+
+// API catalog (RFC 9727): every link is a file published from this repository.
+const ORIGIN = "https://vacationrentalprotocol.com";
+const localFile = (href) => {
+  if (!href.startsWith(`${ORIGIN}/`)) return null;
+  const p = href.slice(ORIGIN.length + 1);
+  if (existsSync(p)) return p;
+  if (existsSync(`pages/${p}.html`)) return `pages/${p}.html`;
+  return null;
+};
+const catalog = JSON.parse(readFileSync(".well-known/api-catalog", "utf8"));
+ok(Array.isArray(catalog.linkset) && catalog.linkset.length > 0, "api-catalog has a linkset");
+for (const entry of catalog.linkset || []) {
+  ok(typeof entry.anchor === "string" && entry.anchor.startsWith(`${ORIGIN}/`), `api-catalog anchor ${entry.anchor} is on this site`);
+  for (const rel of ["service-doc", "service-desc"]) {
+    ok(Array.isArray(entry[rel]) && entry[rel].length > 0, `api-catalog entry has ${rel}`);
+    for (const link of entry[rel] || []) ok(Boolean(localFile(link.href)), `${rel} ${link.href} is published from this repository`);
+  }
+}
+const header = (source, key) => (vercel.headers.find((h) => h.source === source)?.headers || []).find((x) => x.key === key)?.value || "";
+ok(/application\/linkset\+json/.test(header("/.well-known/api-catalog", "Content-Type")) && /rfc9727/.test(header("/.well-known/api-catalog", "Content-Type")), "api-catalog is served as application/linkset+json with the RFC 9727 profile");
+ok(readFileSync("index.html", "utf8").includes('<link rel="api-catalog" href="/.well-known/api-catalog"'), "index.html links rel=api-catalog");
+
+// Agent Skills index: every skill in skills/ is listed with the digest of its bytes.
+const index = JSON.parse(readFileSync(".well-known/agent-skills/index.json", "utf8"));
+ok(index.$schema === "https://schemas.agentskills.io/discovery/0.2.0/schema.json", "agent-skills index uses the 0.2.0 discovery schema");
+const skillDirs = readdirSync("skills", { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+ok(index.skills.length === skillDirs.length, `agent-skills index lists all ${skillDirs.length} skill(s)`);
+for (const name of skillDirs) {
+  const file = `skills/${name}/SKILL.md`;
+  const entry = index.skills.find((s) => s.name === name);
+  const bytes = readFileSync(file);
+  const want = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+  ok(Boolean(entry), `${name} is listed`);
+  ok(entry?.type === "skill-md" && entry?.url === `${ORIGIN}/${file}`, `${name} points at ${ORIGIN}/${file}`);
+  ok(entry?.digest === want, `${name} digest matches the file`);
+  ok(entry?.description === bytes.toString().match(/^description: (.*)$/m)?.[1], `${name} description matches the skill's own`);
 }
 
 if (failed) {

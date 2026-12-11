@@ -239,12 +239,31 @@ function linkHeaderFor(route) {
 }
 
 // Exact-path header rules that set a Link header (the .md twins of the
-// sitemap's Markdown documents).
+// sitemap's Markdown documents). The homepage is not one of them: its Link
+// header points agents at discovery resources (RFC 8288) and is checked on
+// its own in checkHomepageLinkHeader().
 function linkHeaderRoutes() {
   return (vercel.headers || [])
     .filter((entry) => entry.headers?.some((header) => header.key.toLowerCase() === "link"))
     .map((entry) => entry.source)
-    .filter((source) => !/[(:*]/.test(source));
+    .filter((source) => !/[(:*]/.test(source))
+    .filter((source) => source !== "/");
+}
+
+// The homepage Link header (RFC 8288): every target is a same-site path that
+// resolves to a file in this repository, and it advertises the API catalog
+// (RFC 9727 section 3).
+function checkHomepageLinkHeader() {
+  const entry = (vercel.headers || []).find((h) => h.source === "/");
+  const value = entry?.headers?.find((header) => header.key.toLowerCase() === "link")?.value;
+  if (!value) return fail("vercel.json: / has no Link header (RFC 8288)");
+  const links = value.split(/,\s*(?=<)/).map((part) => part.match(/^<([^>]+)>;\s*rel="([^"]+)"$/));
+  if (links.some((m) => !m)) return fail(`vercel.json: Link header for / is not a list of <path>; rel="..." values: ${value}`);
+  if (!links.some((m) => m[2] === "api-catalog" && m[1] === "/.well-known/api-catalog")) fail('vercel.json: Link header for / must include </.well-known/api-catalog>; rel="api-catalog"');
+  for (const [, target] of links) {
+    if (!target.startsWith("/") || target.startsWith("//")) fail(`vercel.json: Link header for / targets ${target}, not a same-site path`);
+    else if (!resolveRoute(target) && !fileExists(stripLeadingSlash(target))) fail(`vercel.json: Link header for / targets ${target}, which is not published from this repository`);
+  }
 }
 
 function expectedContentType(route, resolvedPath) {
@@ -285,6 +304,8 @@ function checkPublicRoutes() {
     if (!llmsRoutes.has(route)) fail(`sitemap.xml: route missing from llms.txt: ${route}`);
     if (!isHtmlPage(route)) fail(`sitemap.xml: route is not an HTML page (machine files belong in llms.txt only): ${route}`);
   }
+
+  checkHomepageLinkHeader();
 
   for (const source of linkHeaderRoutes()) {
     if (!fileExists(stripLeadingSlash(source))) fail(`vercel.json: Link header source is not a file: ${source}`);

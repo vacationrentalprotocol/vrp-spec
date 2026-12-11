@@ -9,6 +9,10 @@
         {
           "key": "Vary",
           "value": "Accept"
+        },
+        {
+          "key": "Link",
+          "value": "</.well-known/api-catalog>; rel=\"api-catalog\", </spec/v0.1>; rel=\"service-doc\""
         }
       ]
     },

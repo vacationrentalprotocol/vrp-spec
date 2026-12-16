@@ -125,13 +125,15 @@ for (const e of aiCatalog.entries || []) {
 
 // IETF Internet-Draft. ietf/README.md ("Discipline") gives the words: an
 // Internet-Draft is work in progress, never a standard, never approved. Every
-// place that names the draft says so and links the datatracker.
+// place that names the draft says so and links the datatracker. The link is
+// compared as a whole URL, not looked for as a piece of text.
 const IETF_WORDS = "submitted to the IETF as an individual Internet-Draft (work in progress)";
 const IETF_URL = "https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/";
 ok(readFileSync("ietf/README.md", "utf8").replace(/\s+/g, " ").includes(IETF_WORDS), "ietf/README.md gives the wording for the Internet-Draft");
 for (const file of ["llms.txt", "README.md", "index.html"]) {
   const words = readFileSync(file, "utf8").replace(/\s+/g, " ");
-  ok(words.includes(IETF_WORDS) && words.includes(IETF_URL), `${file} names the IETF Internet-Draft as work in progress, with its datatracker link`);
+  const links = words.match(/https:\/\/[^\s<>"')]+/g) || [];
+  ok(words.includes(IETF_WORDS) && links.some((link) => link === IETF_URL), `${file} names the IETF Internet-Draft as work in progress, with its datatracker link`);
   ok(!/IETF[ -](standard|approved)/i.test(words), `${file} does not call it an IETF standard or IETF-approved`);
 }
 

@@ -86,6 +86,7 @@ function sitemapUrls() {
 
 function requiredCanonicalUrls() {
   return [
+    `${canonicalOrigin}/.well-known/security.txt`,
     `${canonicalOrigin}/contexts/v1.jsonld`,
     `${canonicalOrigin}/llms.txt`,
     `${canonicalOrigin}/robots.txt`,
@@ -272,7 +273,7 @@ function expectedContentType(route, resolvedPath) {
   if (route === "/contexts/v1" || route.endsWith(".jsonld")) return "application/ld+json";
   if (route === "/terms" || resolvedPath?.endsWith(".html")) return "text/html";
   if (route === "/sitemap.xml") return "application/xml";
-  if (route === "/llms.txt" || route === "/robots.txt") return "text/plain";
+  if (route === "/llms.txt" || route === "/robots.txt" || route === "/.well-known/security.txt") return "text/plain";
   if (route.startsWith("/schemas/")) return "application/schema+json";
   if (route.startsWith("/examples/") && route.endsWith(".json")) return "application/json";
   if (route.startsWith("/spec/") || route.startsWith("/docs/")) return "text/markdown";
@@ -347,6 +348,7 @@ async function checkLiveRoutes() {
   const jsonLdUrl = `${canonicalOrigin}/contexts/v1.jsonld`;
   let jsonLdBody = null;
   const bodyMustMatchRepository = new Map([
+    ["/.well-known/security.txt", ".well-known/security.txt"],
     ["/contexts/v1", "contexts/v1.jsonld"],
     ["/contexts/v1.jsonld", "contexts/v1.jsonld"],
     ["/llms.txt", "llms.txt"],

@@ -10,7 +10,10 @@
 //   point only at files in this repository, and every skill digest matches
 // - /.well-known/ai-catalog.json (AI Catalog v0.9) says "0.9", has the members
 //   that version requires, is served under its own media type, and is
-//   advertised by Agentmap in robots.txt and rel="ai-catalog" in index.html
+//   advertised by Agentmap in robots.txt and rel="ai-catalog" in index.html;
+//   an entry carries a version only where this repository can keep it true
+// - llms.txt, README.md and index.html name the IETF Internet-Draft in the
+//   words ietf/README.md requires
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -106,6 +109,31 @@ ok(agentmaps.length === 1 && agentmaps[0] === `Agentmap: ${ORIGIN}${AI_CATALOG}`
 ok(readFileSync("index.html", "utf8").includes(`<link rel="ai-catalog" href="${AI_CATALOG}" type="application/ai-catalog+json" />`), "index.html links rel=ai-catalog");
 ok(header(AI_CATALOG, "Content-Type") === "application/ai-catalog+json", "ai-catalog is served as application/ai-catalog+json");
 ok(header(AI_CATALOG, "Access-Control-Allow-Origin") === "*", "ai-catalog is readable from any origin");
+// AI Catalog, "version": "When the artifact declares its own release version, a
+// present entry version MUST equal that version. A mismatch is a publishing
+// error." The member is optional. This repository can keep it true only for
+// what it publishes itself, so an entry that points elsewhere (the npm
+// registry, GitHub) carries none, and an entry on this site carries the draft
+// version llms.txt states.
+const draft = readFileSync("llms.txt", "utf8").match(/^Current draft: v(\S+)$/m)?.[1];
+ok(Boolean(draft), "llms.txt states the current draft version");
+for (const e of aiCatalog.entries || []) {
+  const onSite = typeof e.url === "string" && (e.url === ORIGIN || e.url.startsWith(`${ORIGIN}/`));
+  if (!onSite) ok(!("version" in e), `${e.identifier} points outside this site and carries no version`);
+  else if ("version" in e) ok(e.version === draft, `${e.identifier} version is the current draft (${draft})`);
+}
+
+// IETF Internet-Draft. ietf/README.md ("Discipline") gives the words: an
+// Internet-Draft is work in progress, never a standard, never approved. Every
+// place that names the draft says so and links the datatracker.
+const IETF_WORDS = "submitted to the IETF as an individual Internet-Draft (work in progress)";
+const IETF_URL = "https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/";
+ok(readFileSync("ietf/README.md", "utf8").replace(/\s+/g, " ").includes(IETF_WORDS), "ietf/README.md gives the wording for the Internet-Draft");
+for (const file of ["llms.txt", "README.md", "index.html"]) {
+  const words = readFileSync(file, "utf8").replace(/\s+/g, " ");
+  ok(words.includes(IETF_WORDS) && words.includes(IETF_URL), `${file} names the IETF Internet-Draft as work in progress, with its datatracker link`);
+  ok(!/IETF[ -](standard|approved)/i.test(words), `${file} does not call it an IETF standard or IETF-approved`);
+}
 
 // Agent Skills index: every skill in skills/ is listed with the digest of its bytes.
 const index = JSON.parse(readFileSync(".well-known/agent-skills/index.json", "utf8"));

@@ -32,13 +32,12 @@
       "displayName": "vrp-verify — reference verifier",
       "type": "application/json",
       "url": "https://registry.npmjs.org/@vacationrentalprotocol/vrp-verify",
-      "description": "Reference verifier for VRP signed offers and receipts (@vacationrentalprotocol/vrp-verify on npm). Apache-2.0, zero runtime dependencies.",
+      "description": "Reference verifier for VRP signed verified-stay offers (@vacationrentalprotocol/vrp-verify on npm). Apache-2.0, zero runtime dependencies.",
       "tags": ["verifier", "npm", "tooling"],
       "representativeQueries": [
         "verify a VRP signed stay offer",
         "vacation rental offer signature verification tool"
-      ],
-      "version": "0.1.0"
+      ]
     },
     {
       "identifier": "urn:air:vacationrentalprotocol.com:spec:conformance-vectors",

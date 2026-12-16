@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Agent signals: Content-Signal in robots.txt and Markdown for
+// Accept: text/markdown (middleware.js). Offline; no network.
+//
+// - every User-agent group in robots.txt carries one Content-Signal line
+// - middleware.js answers Markdown only when text/markdown is preferred, and
+//   every twin it can name for a published page exists in the repository
+// - the HTML paths it covers send Vary: Accept (vercel.json)
+// - /.well-known/api-catalog (RFC 9727) and /.well-known/agent-skills/index.json
+//   point only at files in this repository, and every skill digest matches
+
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { prefersMarkdown, markdownTwin, config } from "../middleware.js";
+
+let failed = 0;
+const ok = (cond, msg) => {
+  console.log(`  ${cond ? "ok  " : "FAIL"} ${msg}`);
+  if (!cond) failed++;
+};
+
+// robots.txt
+const robots = readFileSync("robots.txt", "utf8");
+const groups = robots.split(/\n\s*\n/).filter((g) => /^User-agent:/im.test(g));
+ok(groups.length > 0, "robots.txt has at least one User-agent group");
+for (const g of groups) {
+  const signals = g.match(/^Content-Signal:.*$/gim) || [];
+  ok(signals.length === 1, `group "${g.split("\n")[0]}" has exactly one Content-Signal`);
+  ok(/search=yes/.test(signals[0] || "") && /ai-input=yes/.test(signals[0] || ""), "Content-Signal allows search and ai-input");
+}
+
+// Accept negotiation
+const cases = [
+  ["text/markdown", true],
+  ["text/markdown, text/html;q=0.9", true],
+  ["text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", false],
+  ["text/html, text/markdown;q=0.5", false],
+  ["text/markdown;q=0", false],
+  ["", false],
+];
+for (const [accept, want] of cases) ok(prefersMarkdown(accept) === want, `Accept "${accept}" -> ${want ? "Markdown" : "HTML"}`);
+
+// Every twin the middleware names for a published Markdown document exists.
+ok(markdownTwin("/") === "/llms.txt" && existsSync("llms.txt"), "/ -> /llms.txt exists");
+const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
+for (const file of [...walk("spec"), ...walk("docs")].filter((f) => f.endsWith(".md"))) {
+  const route = `/${file.replace(/\.md$/, "")}`;
+  const twin = markdownTwin(route);
+  ok(twin === `/${file}` && existsSync(file), `${route} -> /${file}`);
+}
+ok(markdownTwin("/spec/v0.1.md") === null, "a .md request passes through");
+ok(markdownTwin("/docs/../robots") === null, "a path with .. passes through");
+ok(JSON.stringify(config.matcher) === JSON.stringify(["/", "/spec/:path*", "/docs/:path*"]), "middleware runs only on /, /spec/*, /docs/*");
+
+// Vary: Accept on the HTML paths the middleware covers.
+const vercel = JSON.parse(readFileSync("vercel.json", "utf8"));
+for (const source of config.matcher) {
+  const rule = vercel.headers.find((h) => h.source === source && h.headers.some((x) => x.key === "Vary" && /Accept/.test(x.value)));
+  ok(Boolean(rule), `vercel.json sends Vary: Accept on ${source}`);
+}
+
+// API catalog (RFC 9727): every link is a file published from this repository.
+const ORIGIN = "https://vacationrentalprotocol.com";
+const localFile = (href) => {
+  if (!href.startsWith(`${ORIGIN}/`)) return null;
+  const p = href.slice(ORIGIN.length + 1);
+  if (existsSync(p)) return p;
+  if (existsSync(`pages/${p}.html`)) return `pages/${p}.html`;
+  return null;
+};
+const catalog = JSON.parse(readFileSync(".well-known/api-catalog", "utf8"));
+ok(Array.isArray(catalog.linkset) && catalog.linkset.length > 0, "api-catalog has a linkset");
+for (const entry of catalog.linkset || []) {
+  ok(typeof entry.anchor === "string" && entry.anchor.startsWith(`${ORIGIN}/`), `api-catalog anchor ${entry.anchor} is on this site`);
+  for (const rel of ["service-doc", "service-desc"]) {
+    ok(Array.isArray(entry[rel]) && entry[rel].length > 0, `api-catalog entry has ${rel}`);
+    for (const link of entry[rel] || []) ok(Boolean(localFile(link.href)), `${rel} ${link.href} is published from this repository`);
+  }
+}
+const header = (source, key) => (vercel.headers.find((h) => h.source === source)?.headers || []).find((x) => x.key === key)?.value || "";
+ok(/application\/linkset\+json/.test(header("/.well-known/api-catalog", "Content-Type")) && /rfc9727/.test(header("/.well-known/api-catalog", "Content-Type")), "api-catalog is served as application/linkset+json with the RFC 9727 profile");
+ok(readFileSync("index.html", "utf8").includes('<link rel="api-catalog" href="/.well-known/api-catalog"'), "index.html links rel=api-catalog");
+
+// Agent Skills index: every skill in skills/ is listed with the digest of its bytes.
+const index = JSON.parse(readFileSync(".well-known/agent-skills/index.json", "utf8"));
+ok(index.$schema === "https://schemas.agentskills.io/discovery/0.2.0/schema.json", "agent-skills index uses the 0.2.0 discovery schema");
+const skillDirs = readdirSync("skills", { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+ok(index.skills.length === skillDirs.length, `agent-skills index lists all ${skillDirs.length} skill(s)`);
+for (const name of skillDirs) {
+  const file = `skills/${name}/SKILL.md`;
+  const entry = index.skills.find((s) => s.name === name);
+  const bytes = readFileSync(file);
+  const want = `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
+  ok(Boolean(entry), `${name} is listed`);
+  ok(entry?.type === "skill-md" && entry?.url === `${ORIGIN}/${file}`, `${name} points at ${ORIGIN}/${file}`);
+  ok(entry?.digest === want, `${name} digest matches the file`);
+  ok(entry?.description === bytes.toString().match(/^description: (.*)$/m)?.[1], `${name} description matches the skill's own`);
+}
+
+if (failed) {
+  console.error(`\n${failed} agent-signal check(s) failed.`);
+  process.exit(1);
+}
+console.log("\nAgent signals OK.");

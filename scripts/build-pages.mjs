@@ -29,8 +29,9 @@ const SOURCE_DIRS = ["spec", "docs"];
 const EXCLUDED = new Set(["docs/source-pack.md"]);
 // Root-level Markdown rendered at its own clean URL: the implementations list
 // is a page a cold agent can find (2026-11-06: /implementations was 404 and the
-// list lived only on GitHub).
-const ROOT_FILES = { "IMPLEMENTATIONS.md": "implementations" };
+// list lived only on GitHub). The changelog is the dated record of every change
+// to the protocol text (2026-12-17).
+const ROOT_FILES = { "IMPLEMENTATIONS.md": "implementations", "CHANGELOG.md": "changelog" };
 const OUT_DIR = "pages";
 const SITE_NAME = "Vacation Rental Protocol (VRP)";
 

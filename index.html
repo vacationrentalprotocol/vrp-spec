@@ -73,6 +73,10 @@
       .film-player { width: min(900px, 100%); margin: auto; container-type: inline-size }
       .film-player iframe { display: block; width: 100%; height: calc(56.25cqw + 56px); border: 0; border-radius: 16px; background: #14201e }
       @container (max-width: 590px) { .film-player iframe { height: 600px } }
+      .cite-line { display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+      .cite-line code { padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); color: var(--ink); overflow-wrap: anywhere }
+      .cite-copy { font: inherit; padding: 8px 14px; border: 1px solid var(--accent-strong); border-radius: 6px; background: var(--white); color: var(--accent-strong); cursor: pointer }
+      .cite-copy:hover, .cite-copy:focus-visible { background: var(--accent-strong); color: var(--white) }
     </style>
   </head>
   <body>
@@ -105,7 +109,7 @@
     <main>
       <section class="intro">
         <div class="intro-copy">
-          <p class="eyebrow">Public draft v0.1 &middot; updated 2026-12-16</p>
+          <p class="eyebrow">Public draft v0.1 &middot; updated 2026-12-17</p>
           <h1>Vacation Rental Protocol</h1>
           <p class="lead">
             An open protocol for host-domain signed vacation rental offers.
@@ -341,6 +345,20 @@
           progress) by Rouiada Abbas.
         </p>
       </section>
+      <section class="resources" id="cite">
+        <h2>Cite VRP</h2>
+        <p class="cite-line">
+          <code id="cite-text">Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com</code>
+          <button type="button" class="cite-copy" id="cite-copy" aria-label="Copy the citation line">Copy</button>
+          <span id="cite-status" role="status"></span>
+        </p>
+        <p>
+          Every change to the protocol text is listed in the
+          <a href="/changelog">changelog</a>, with its date. Corrections are
+          marked as corrections. A machine-readable citation is in
+          <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/CITATION.cff">CITATION.cff</a>.
+        </p>
+      </section>
       <section class="resources">
         <h2>Conformance &amp; Transparency</h2>
         <p>
@@ -370,5 +388,23 @@
         </p>
       </section>
     </main>
+    <script>
+      // Copy the citation line. Without a clipboard the line stays selectable
+      // text and the button is hidden.
+      (function () {
+        var button = document.getElementById("cite-copy");
+        var status = document.getElementById("cite-status");
+        if (!navigator.clipboard) {
+          button.hidden = true;
+          return;
+        }
+        button.addEventListener("click", function () {
+          navigator.clipboard.writeText(document.getElementById("cite-text").textContent).then(
+            function () { status.textContent = "Copied"; },
+            function () { status.textContent = "Select the line and copy it"; }
+          );
+        });
+      })();
+    </script>
   </body>
 </html>

@@ -30,12 +30,14 @@
     "verify-agent-signals": "node scripts/verify-agent-signals.mjs",
     "verify-security-txt": "node scripts/verify-security-txt.mjs",
     "check-security-txt-expiry": "node scripts/verify-security-txt.mjs --expiry",
+    "check-changelog": "node scripts/check-changelog.mjs",
+    "verify-changelog-check": "node scripts/verify-changelog-check.mjs",
     "build-source-pack": "node scripts/build-source-pack.mjs",
     "check-source-pack": "node scripts/build-source-pack.mjs --check",
     "build-sitemap": "node scripts/build-sitemap.mjs",
     "check-sitemap": "node scripts/build-sitemap.mjs --check",
     "generate-vectors": "node scripts/generate-conformance-vectors.mjs",
-    "test": "npm run validate && npm run verify-vectors && npm run verify-offer-schema && npm run verify-attestations && npm run verify-three-state && npm run verify-receipt-vectors && npm run verify-offer-vectors && npm run verify-crit && npm run verify-web-verifier && npm run verify-stay-form && npm run verify-web-pages && npm run verify-tlog-vectors && npm run verify-host-domain && npm run verify-offer-rules && npm run verify-node-page && npm run verify-browser-readable && npm run verify-review-period && npm run check-public-routes && npm run check-license && npm run check-source-pack && npm run check-pages && npm run verify-agent-signals && npm run verify-security-txt",
+    "test": "npm run validate && npm run verify-vectors && npm run verify-offer-schema && npm run verify-attestations && npm run verify-three-state && npm run verify-receipt-vectors && npm run verify-offer-vectors && npm run verify-crit && npm run verify-web-verifier && npm run verify-stay-form && npm run verify-web-pages && npm run verify-tlog-vectors && npm run verify-host-domain && npm run verify-offer-rules && npm run verify-node-page && npm run verify-browser-readable && npm run verify-review-period && npm run check-public-routes && npm run check-license && npm run check-source-pack && npm run check-pages && npm run verify-agent-signals && npm run verify-security-txt && npm run check-changelog && npm run verify-changelog-check",
     "build-pages": "node scripts/build-pages.mjs",
     "check-pages": "node scripts/build-pages.mjs --check"
   }

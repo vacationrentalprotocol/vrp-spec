@@ -137,6 +137,14 @@ notes live in [`docs/security/`](./docs/security/):
 - [Key rotation](./docs/security/KEY_ROTATION.md) — additive rotation per spec §3.1, and the current verified live-node key posture.
 - [Incident response](./docs/security/INCIDENT_RESPONSE.md) — handling a compromised host key or JWKS.
 
+## Citing VRP
+
+```text
+Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com
+```
+
+GitHub offers the citation in APA and BibTeX form under "Cite this repository", from [`CITATION.cff`](./CITATION.cff). Every change to the protocol text is listed, with its date, in the [changelog](./CHANGELOG.md); corrections are marked as corrections.
+
 ## Name
 
 "VRP" and "Vacation Rental Protocol" name this standard. Any implementation that passes the conformance vectors may call itself VRP — free, by self-declaration, with no approval step. See [GOVERNANCE.md §6.1](./GOVERNANCE.md#61-use-of-the-name); a node names the protocol on its own pages as set out in [spec/v0.1.md §2.1](./spec/v0.1.md#21-node-page-identification).

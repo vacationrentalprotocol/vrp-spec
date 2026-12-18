@@ -56,7 +56,7 @@
  * can therefore be FAIL or INCOMPLETE, never PASS.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { isIP } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -608,6 +608,7 @@ export async function verifyStayIntent({ query, response }, options = {}) {
   const staticHolds = !checks.some((c) => c.status === "fail");
   if (staticHolds && response.match === "yes") {
     for (const node of response.nodes) {
+      const first = checks.length;
       let stated = null;
       try {
         stated = await verifyNode(node, query, ctx, checks);
@@ -619,7 +620,10 @@ export async function verifyStayIntent({ query, response }, options = {}) {
           `${error?.name || "error"} while this node was checked`,
         );
       }
-      if (stated) nodes.push(stated);
+      // A node is listed only when every check of this node ran and held. A
+      // check that could not run leaves the node unverified (VRP v0.1 §9), so
+      // nothing is said about its offer, and nothing is said to be quotable.
+      if (stated && checks.slice(first).every((c) => c.status === "pass")) nodes.push(stated);
     }
   }
   return { verdict: verdictOf(checks), checks, nodes };
@@ -725,8 +729,17 @@ async function main(argv) {
   return EXIT[result.verdict];
 }
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
-if (isMain) {
+// Started as a program, by its own path or through a link to it: both name
+// the same file once links are resolved. Imported by a test, it is not.
+function startedAsProgram() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(fileURLToPath(import.meta.url)) === realpathSync(resolve(process.argv[1]));
+  } catch {
+    return false;
+  }
+}
+if (startedAsProgram()) {
   // Until a verdict exists the exit code says so: a run that ends before one
   // is reached, for whatever reason, does not exit 0.
   process.exitCode = EXIT.INCOMPLETE;

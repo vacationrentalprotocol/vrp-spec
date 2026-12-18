@@ -19,7 +19,7 @@
 // Run directly or via `npm test`:  node scripts/verify-stayintent-vectors.mjs
 
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -652,6 +652,28 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     const failed = await direct(clone(RESPONSE));
     check(`a node whose offer failed a check (${mode}) is not listed, and nothing is said to be quotable`, failed.verdict === "FAIL" && failed.nodes.length === 0 && !printed(failed).includes("an agent may quote it"), `${failed.verdict}, ${failed.nodes.length} listed`);
   }
+  // A check that could not run leaves the node unverified (VRP v0.1 §9): it is
+  // not listed and nothing is said to be quotable, while a node every check of
+  // which held is still reported beside it.
+  node.mode = "good";
+  const noLists = await direct(clone(RESPONSE), { lists: null });
+  check(
+    "no copy of the domain lists: INCOMPLETE, the node is not listed, and nothing is said to be quotable",
+    noLists.verdict === "INCOMPLETE" && noLists.nodes.length === 0 && !printed(noLists).includes("an agent may quote it") && !printed(noLists).includes("What each verified node"),
+    `${noLists.verdict}, ${noLists.nodes.length} listed`,
+  );
+  const verifiedBesideDown = await direct({ ...clone(RESPONSE), nodes: [pointer(D), pointer(DOWN)] });
+  check(
+    "one node verified, the other did not answer: INCOMPLETE, and only the verified node is listed and said to be quotable",
+    verifiedBesideDown.verdict === "INCOMPLETE" && verifiedBesideDown.nodes.length === 1 && verifiedBesideDown.nodes[0].canonical_domain === D && printed(verifiedBesideDown).includes(`${D}: available yes`),
+    `${verifiedBesideDown.verdict}, ${verifiedBesideDown.nodes.map((n) => n.canonical_domain).join(" ")}`,
+  );
+  for (const mode of ["offer_500", "jwks_503", "discovery_500", "offer_redirects_to_http"]) {
+    node.mode = mode;
+    const unknown = await direct(clone(RESPONSE));
+    check(`a node with a check that could not run (${mode}) is not listed, and nothing is said to be quotable`, unknown.verdict === "INCOMPLETE" && unknown.nodes.length === 0 && !printed(unknown).includes("an agent may quote it"), `${unknown.verdict}, ${unknown.nodes.length} listed`);
+  }
+
   node.mode = "copy_hides_other_stay";
   const hiddenStay = failedNames(await direct(clone(RESPONSE)));
   check("the stay is read from what was signed, not from the copy beside it", hiddenStay.includes("request_mismatch") && hiddenStay.includes("differs from what was signed"), hiddenStay);
@@ -757,6 +779,25 @@ console.log("\nThe domain lists and the command line");
     return file;
   };
   try {
+    // Started through a link to it, the program runs and reports exactly as it
+    // does when started by its own path: same exit code, same report.
+    const link = join(dir, "verify-stayintent-link.mjs");
+    symlinkSync(join(repoRoot, "scripts/verify-stayintent.mjs"), link);
+    const viaLink = (...args) => spawnSync(process.execPath, [link, ...args], { cwd: repoRoot, encoding: "utf8", timeout: 60000 });
+    for (const [label, args] of [
+      ["the committed no-match vector", [join(repoRoot, "examples/conformance/stayintent/no-match.v0.1.json")]],
+      ["the committed positive vector with --offline", [join(repoRoot, "examples/conformance/stayintent/positive.v0.1.json"), "--offline"]],
+      ["{ nodes: [] }", [write("only-nodes-link.json", { query: QUERY, response: { nodes: [] } })]],
+      ["no file", []],
+    ]) {
+      const own = cli(...args);
+      const linked = viaLink(...args);
+      check(
+        `command line: ${label}, started through a link -> the same exit code and the same report as by its own path`,
+        own.status === linked.status && own.stdout === linked.stdout && own.stderr === linked.stderr && (own.stdout + own.stderr).length > 0,
+        `own exit ${own.status} (${own.stdout.length} bytes), link exit ${linked.status} (${linked.stdout.length} bytes)`,
+      );
+    }
     const noMatch = cli(join(repoRoot, "examples/conformance/stayintent/no-match.v0.1.json"));
     check("command line: the committed no-match vector -> PASS, exit 0", noMatch.status === EXIT.PASS && /\nPASS: /.test(noMatch.stdout), `exit ${noMatch.status}`);
     const onlyNodes = cli(write("only-nodes.json", { query: QUERY, response: { nodes: [] } }));
@@ -815,6 +856,25 @@ globalThis.fetch = (url, init = {}) => {
       whole.status === EXIT.PASS && /\nPASS: 17 checks ran and held\./.test(whole.stdout) && whole.stdout.includes(`${D}: available yes, exact price yes, may be quoted yes`),
       `exit ${whole.status}: ${whole.stdout.split("\n").filter((line) => /FAIL|skip/.test(line)).join(" | ")}`,
     );
+    const unlisted = write("routed-no-lists.mjs", readFileSync(routed, "utf8").replace(/^const lists = .*$/m, "const lists = {};"));
+    node.mode = "good";
+    node.clock = Date.now();
+    const noListsRun = await new Promise((done) => {
+      const child = spawn(process.execPath, ["--import", unlisted, join(repoRoot, "scripts/verify-stayintent.mjs"), write("no-lists.json", { query: realSoon, response: clone(RESPONSE) })], { cwd: repoRoot });
+      let stdout = "";
+      child.stdout.on("data", (chunk) => (stdout += chunk));
+      const timer = setTimeout(() => child.kill(), 60000);
+      child.on("close", (status) => {
+        clearTimeout(timer);
+        done({ status, stdout });
+      });
+    });
+    check(
+      "command line: the domain lists cannot be downloaded and the node answers -> INCOMPLETE, exit 3, no node listed and nothing said to be quotable",
+      noListsRun.status === EXIT.INCOMPLETE && /\nINCOMPLETE: /.test(noListsRun.stdout) && !noListsRun.stdout.includes("an agent may quote it") && !noListsRun.stdout.includes("What each verified node"),
+      `exit ${noListsRun.status}: ${noListsRun.stdout.split("\n").filter((line) => /FAIL|skip/.test(line)).join(" | ")}`,
+    );
+    node.clock = null;
     const underCoUk = await cliAsync(write("co-uk.json", { query: realSoon, response: { ...clone(RESPONSE), nodes: [pointer("example-host.co.uk")] } }));
     check(
       "command line: the downloaded lists are applied (example-host.co.uk is host-owned only by the rule co.uk) -> the node is asked, INCOMPLETE, exit 3",

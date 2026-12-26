@@ -3,3 +3,4 @@ Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://vacationrentalprotocol.com/sitemap.xml
+Agentmap: https://vacationrentalprotocol.com/.well-known/ai-catalog.json

@@ -86,6 +86,7 @@ function sitemapUrls() {
 
 function requiredCanonicalUrls() {
   return [
+    `${canonicalOrigin}/.well-known/security.txt`,
     `${canonicalOrigin}/contexts/v1.jsonld`,
     `${canonicalOrigin}/llms.txt`,
     `${canonicalOrigin}/robots.txt`,
@@ -252,7 +253,7 @@ function linkHeaderRoutes() {
 
 // The homepage Link header (RFC 8288): every target is a same-site path that
 // resolves to a file in this repository, and it advertises the API catalog
-// (RFC 9727 section 3).
+// (RFC 9727 section 3) and the AI Catalog (rel="ai-catalog").
 function checkHomepageLinkHeader() {
   const entry = (vercel.headers || []).find((h) => h.source === "/");
   const value = entry?.headers?.find((header) => header.key.toLowerCase() === "link")?.value;
@@ -260,6 +261,7 @@ function checkHomepageLinkHeader() {
   const links = value.split(/,\s*(?=<)/).map((part) => part.match(/^<([^>]+)>;\s*rel="([^"]+)"$/));
   if (links.some((m) => !m)) return fail(`vercel.json: Link header for / is not a list of <path>; rel="..." values: ${value}`);
   if (!links.some((m) => m[2] === "api-catalog" && m[1] === "/.well-known/api-catalog")) fail('vercel.json: Link header for / must include </.well-known/api-catalog>; rel="api-catalog"');
+  if (!links.some((m) => m[2] === "ai-catalog" && m[1] === "/.well-known/ai-catalog.json")) fail('vercel.json: Link header for / must include </.well-known/ai-catalog.json>; rel="ai-catalog"');
   for (const [, target] of links) {
     if (!target.startsWith("/") || target.startsWith("//")) fail(`vercel.json: Link header for / targets ${target}, not a same-site path`);
     else if (!resolveRoute(target) && !fileExists(stripLeadingSlash(target))) fail(`vercel.json: Link header for / targets ${target}, which is not published from this repository`);
@@ -271,7 +273,7 @@ function expectedContentType(route, resolvedPath) {
   if (route === "/contexts/v1" || route.endsWith(".jsonld")) return "application/ld+json";
   if (route === "/terms" || resolvedPath?.endsWith(".html")) return "text/html";
   if (route === "/sitemap.xml") return "application/xml";
-  if (route === "/llms.txt" || route === "/robots.txt") return "text/plain";
+  if (route === "/llms.txt" || route === "/robots.txt" || route === "/.well-known/security.txt") return "text/plain";
   if (route.startsWith("/schemas/")) return "application/schema+json";
   if (route.startsWith("/examples/") && route.endsWith(".json")) return "application/json";
   if (route.startsWith("/spec/") || route.startsWith("/docs/")) return "text/markdown";
@@ -346,6 +348,7 @@ async function checkLiveRoutes() {
   const jsonLdUrl = `${canonicalOrigin}/contexts/v1.jsonld`;
   let jsonLdBody = null;
   const bodyMustMatchRepository = new Map([
+    ["/.well-known/security.txt", ".well-known/security.txt"],
     ["/contexts/v1", "contexts/v1.jsonld"],
     ["/contexts/v1.jsonld", "contexts/v1.jsonld"],
     ["/llms.txt", "llms.txt"],

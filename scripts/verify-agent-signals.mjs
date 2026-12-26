@@ -8,6 +8,12 @@
 // - the HTML paths it covers send Vary: Accept (vercel.json)
 // - /.well-known/api-catalog (RFC 9727) and /.well-known/agent-skills/index.json
 //   point only at files in this repository, and every skill digest matches
+// - /.well-known/ai-catalog.json (AI Catalog v0.9) says "0.9", has the members
+//   that version requires, is served under its own media type, and is
+//   advertised by Agentmap in robots.txt and rel="ai-catalog" in index.html;
+//   an entry carries a version only where this repository can keep it true
+// - llms.txt, README.md and index.html name the IETF Internet-Draft in the
+//   words ietf/README.md requires
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -80,6 +86,56 @@ for (const entry of catalog.linkset || []) {
 const header = (source, key) => (vercel.headers.find((h) => h.source === source)?.headers || []).find((x) => x.key === key)?.value || "";
 ok(/application\/linkset\+json/.test(header("/.well-known/api-catalog", "Content-Type")) && /rfc9727/.test(header("/.well-known/api-catalog", "Content-Type")), "api-catalog is served as application/linkset+json with the RFC 9727 profile");
 ok(readFileSync("index.html", "utf8").includes('<link rel="api-catalog" href="/.well-known/api-catalog"'), "index.html links rel=api-catalog");
+
+// AI Catalog (ai-catalog.io, v0.9 release candidate; ARD v0.91 section 5.1).
+// The catalog says the version it implements ("1.0" is reserved for the final
+// specification), carries the members that version requires, is served under
+// its own media type, and is advertised where a consumer looks for it. The
+// Link header for / is checked in scripts/check-public-routes.mjs.
+const AI_CATALOG = "/.well-known/ai-catalog.json";
+const aiCatalog = JSON.parse(readFileSync(AI_CATALOG.slice(1), "utf8"));
+ok(aiCatalog.specVersion === "0.9", 'ai-catalog specVersion is "0.9"');
+ok(typeof aiCatalog.host?.displayName === "string" && aiCatalog.host.displayName.length > 0, "ai-catalog host has a displayName");
+ok(Array.isArray(aiCatalog.entries) && aiCatalog.entries.length > 0, "ai-catalog has entries");
+const seen = new Set();
+for (const e of aiCatalog.entries || []) {
+  ok(typeof e.identifier === "string" && e.identifier.startsWith("urn:air:vacationrentalprotocol.com:") && !seen.has(e.identifier), `${e.identifier} is a urn:air identifier of this domain, listed once`);
+  seen.add(e.identifier);
+  ok(typeof e.type === "string" && e.type.length > 0, `${e.identifier} has a type`);
+  ok(("url" in e) !== ("data" in e), `${e.identifier} has exactly one of url and data`);
+}
+const agentmaps = robots.match(/^Agentmap:.*$/gim) || [];
+ok(agentmaps.length === 1 && agentmaps[0] === `Agentmap: ${ORIGIN}${AI_CATALOG}`, "robots.txt has one Agentmap line, and it points at the AI Catalog");
+ok(readFileSync("index.html", "utf8").includes(`<link rel="ai-catalog" href="${AI_CATALOG}" type="application/ai-catalog+json" />`), "index.html links rel=ai-catalog");
+ok(header(AI_CATALOG, "Content-Type") === "application/ai-catalog+json", "ai-catalog is served as application/ai-catalog+json");
+ok(header(AI_CATALOG, "Access-Control-Allow-Origin") === "*", "ai-catalog is readable from any origin");
+// AI Catalog, "version": "When the artifact declares its own release version, a
+// present entry version MUST equal that version. A mismatch is a publishing
+// error." The member is optional. This repository can keep it true only for
+// what it publishes itself, so an entry that points elsewhere (the npm
+// registry, GitHub) carries none, and an entry on this site carries the draft
+// version llms.txt states.
+const draft = readFileSync("llms.txt", "utf8").match(/^Current draft: v(\S+)$/m)?.[1];
+ok(Boolean(draft), "llms.txt states the current draft version");
+for (const e of aiCatalog.entries || []) {
+  const onSite = typeof e.url === "string" && (e.url === ORIGIN || e.url.startsWith(`${ORIGIN}/`));
+  if (!onSite) ok(!("version" in e), `${e.identifier} points outside this site and carries no version`);
+  else if ("version" in e) ok(e.version === draft, `${e.identifier} version is the current draft (${draft})`);
+}
+
+// IETF Internet-Draft. ietf/README.md ("Discipline") gives the words: an
+// Internet-Draft is work in progress, never a standard, never approved. Every
+// place that names the draft says so and links the datatracker. The link is
+// compared as a whole URL, not looked for as a piece of text.
+const IETF_WORDS = "submitted to the IETF as an individual Internet-Draft (work in progress)";
+const IETF_URL = "https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/";
+ok(readFileSync("ietf/README.md", "utf8").replace(/\s+/g, " ").includes(IETF_WORDS), "ietf/README.md gives the wording for the Internet-Draft");
+for (const file of ["llms.txt", "README.md", "index.html"]) {
+  const words = readFileSync(file, "utf8").replace(/\s+/g, " ");
+  const links = words.match(/https:\/\/[^\s<>"')]+/g) || [];
+  ok(words.includes(IETF_WORDS) && links.some((link) => link === IETF_URL), `${file} names the IETF Internet-Draft as work in progress, with its datatracker link`);
+  ok(!/IETF[ -](standard|approved)/i.test(words), `${file} does not call it an IETF standard or IETF-approved`);
+}
 
 // Agent Skills index: every skill in skills/ is listed with the digest of its bytes.
 const index = JSON.parse(readFileSync(".well-known/agent-skills/index.json", "utf8"));

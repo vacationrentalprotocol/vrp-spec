@@ -29,6 +29,13 @@ jobs:
       - name: Validate artifacts
         run: npm test
 
+      # RFC 9116 section 5.3: a stale security.txt is worse than none. The
+      # answer depends on the date, so it is not part of npm test. When this
+      # fails: confirm the contacts in .well-known/security.txt still work,
+      # then set a new Expires date there (less than a year ahead).
+      - name: security.txt is not expired or about to expire (RFC 9116 section 2.5.5)
+        run: npm run check-security-txt-expiry
+
       - name: Updated-stamp guard (spec content changed => landing-page stamp bumped)
         if: github.event_name == 'pull_request'
         # No --depth here: a depth-limited fetch turns the full-history checkout

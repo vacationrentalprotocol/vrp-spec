@@ -1,0 +1,9 @@
+# Vacation Rental Protocol (VRP): where to report a suspected vulnerability.
+# Format: RFC 9116. Contacts are in order of preference. For email, put
+# VRP SECURITY in the subject. The policy says what is in scope.
+
+Contact: https://github.com/vacationrentalprotocol/vrp-spec/security/advisories/new
+Contact: mailto:security@vacationrentalprotocol.com
+Expires: 2027-12-01T00:00:00Z
+Policy: https://github.com/vacationrentalprotocol/vrp-spec/blob/main/SECURITY.md
+Canonical: https://vacationrentalprotocol.com/.well-known/security.txt

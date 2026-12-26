@@ -1,4 +1,4 @@
-# Vacation Rental Protocol (VRP)
+<h1><img src="https://raw.githubusercontent.com/vacationrentalprotocol/.github/main/profile/vrp-header.svg" alt="Vacation Rental Protocol (VRP)" width="100%"></h1>
 
 [![Three screenshots from the recorded Villa Åkerlyckan demo: a guest asks for a stay, the agent verifies the host’s signed offer, and the result links to the host’s booking site.](https://raw.githubusercontent.com/HemmaBo-se/hemmabo-mcp-server/7364ff2530b01778334f251c4432e0da35fee3bf/assets/readme/verified-stay-flow.jpg)](https://www.hemmabo.com/hemmabo-in-chatgpt.mp4)
 
@@ -10,6 +10,34 @@ Independent vacation rental hosts need agents to verify the stay offers they pub
 - Guests book on the host’s own website. In the HemmaBo example, they pay the host through the host’s Stripe account.
 - See a live implementation at [villaakerlyckan.se](https://villaakerlyckan.se/).
 
+The demo above was recorded on a node that runs HemmaBo, the reference implementation. VRP itself needs no HemmaBo account: anyone can verify an offer, run the tests below and implement the specification.
+
+## Try it in one minute
+
+You need Git, Node.js 18 or later and npm. No network access to a node, account or API key is needed after the clone.
+
+```sh
+git clone --depth 1 https://github.com/vacationrentalprotocol/vrp-spec.git
+cd vrp-spec
+npm run verify-vectors
+```
+
+Expected output:
+
+```text
+  ok   committed JWKS matches deterministic test key
+  ok   committed signed offer signature verifies
+  ok   decoded JWS payload matches envelope offer
+  ok   tampered payload is rejected
+  ok   unknown kid is rejected
+  ok   signature against wrong key is rejected
+  ok   expired valid_until is not fresh (must not quote)
+
+VRP JWS conformance vectors passed (7 checks, kid=example-host.invalid-test-vector-2026).
+```
+
+Next steps: verify an offer in the browser at [vacationrentalprotocol.com/verify](https://vacationrentalprotocol.com/verify), use the [Node.js verifier](https://github.com/vacationrentalprotocol/vrp-verify#try-it-in-one-minute), or test your own implementation against the [conformance vectors](./examples/conformance). Known implementations, including independent ones, are listed in [IMPLEMENTATIONS.md](./IMPLEMENTATIONS.md).
+
 ## About VRP
 
 **The Vacation Rental Protocol (VRP) is an open protocol for host-domain-signed vacation-rental offers: an AI agent discovers a property on the open web, fetches a cryptographically signed (Ed25519, did:web) stay offer from the host's own domain, verifies it against the domain's JWKS — no central marketplace, registry, or gatekeeper.**
@@ -17,6 +45,8 @@ Independent vacation rental hosts need agents to verify the stay offers they pub
 Created by Rouiada Abbas, author and specification editor. Maintained by [three maintainers](./MAINTAINERS.md), with Rouiada Abbas as lead maintainer. Anyone may implement it; HemmaBo is the reference implementation. Current public draft: v0.1.
 
 The `vacation-rental.json` well-known URI suffix is registered in the [IANA Well-Known URIs registry](https://www.iana.org/assignments/well-known-uris/) (provisional, 2026-08-19).
+
+[VRP offer verification](https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/) was submitted to the IETF as an individual Internet-Draft (work in progress) by Rouiada Abbas.
 
 VRP lets AI agents verify that a stay offer came from the host-owned domain, includes fresh availability, exact pricing, and a direct booking URL before quoting.
 

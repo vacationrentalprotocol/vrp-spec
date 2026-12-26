@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { deepEqual, unsupportedKeywords, validate } from "./lib/json-schema.mjs";
 
 const root = process.cwd();
 const failures = [];
@@ -35,132 +36,6 @@ function walk(dir, result = []) {
     }
   }
   return result;
-}
-
-function deepEqual(a, b) {
-  return JSON.stringify(a) === JSON.stringify(b);
-}
-
-function dataType(value) {
-  if (Array.isArray(value)) return "array";
-  if (value === null) return "null";
-  if (Number.isInteger(value)) return "integer";
-  if (typeof value === "number") return "number";
-  return typeof value;
-}
-
-function resolvePointer(document, ref) {
-  if (!ref.startsWith("#/")) throw new Error(`Only local JSON Schema refs are supported: ${ref}`);
-  return ref
-    .slice(2)
-    .split("/")
-    .reduce((cursor, part) => cursor?.[part.replace(/~1/g, "/").replace(/~0/g, "~")], document);
-}
-
-function validate(schema, value, state, at = "$") {
-  const errors = [];
-  const add = (message) => errors.push(`${at}: ${message}`);
-
-  if (schema.$ref) {
-    return validate(resolvePointer(state.rootSchema, schema.$ref), value, state, at);
-  }
-
-  if (schema.oneOf) {
-    const matches = schema.oneOf
-      .map((candidate) => validate(candidate, value, state, at))
-      .filter((candidateErrors) => candidateErrors.length === 0);
-    if (matches.length !== 1) add(`must match exactly one schema in oneOf (matched ${matches.length})`);
-  }
-
-  if (schema.anyOf) {
-    const matches = schema.anyOf
-      .map((candidate) => validate(candidate, value, state, at))
-      .filter((candidateErrors) => candidateErrors.length === 0);
-    if (matches.length === 0) add("must match at least one schema in anyOf");
-  }
-
-  if (schema.allOf) {
-    for (const [index, candidate] of schema.allOf.entries()) {
-      errors.push(...validate(candidate, value, state, `${at}.allOf[${index}]`));
-    }
-  }
-
-  if (schema.not) {
-    const candidateErrors = validate(schema.not, value, state, at);
-    if (candidateErrors.length === 0) add("must not match forbidden schema");
-  }
-
-  if (schema.if) {
-    const conditionErrors = validate(schema.if, value, state, at);
-    if (conditionErrors.length === 0 && schema.then) {
-      errors.push(...validate(schema.then, value, state, at));
-    }
-  }
-
-  if (schema.type) {
-    const allowed = Array.isArray(schema.type) ? schema.type : [schema.type];
-    const actual = dataType(value);
-    const ok = allowed.some((expected) => expected === actual || (expected === "number" && actual === "integer"));
-    if (!ok) add(`expected type ${allowed.join("|")}, got ${actual}`);
-  }
-
-  if (Object.prototype.hasOwnProperty.call(schema, "const") && !deepEqual(value, schema.const)) {
-    add(`expected const ${JSON.stringify(schema.const)}, got ${JSON.stringify(value)}`);
-  }
-
-  if (schema.enum && !schema.enum.some((candidate) => deepEqual(candidate, value))) {
-    add(`expected one of ${JSON.stringify(schema.enum)}, got ${JSON.stringify(value)}`);
-  }
-
-  if (typeof value === "number" && schema.minimum !== undefined && value < schema.minimum) {
-    add(`expected minimum ${schema.minimum}, got ${value}`);
-  }
-
-  if (typeof value === "string") {
-    if (schema.minLength !== undefined && value.length < schema.minLength) {
-      add(`expected minLength ${schema.minLength}`);
-    }
-    if (schema.pattern && !new RegExp(schema.pattern).test(value)) {
-      add(`does not match pattern ${schema.pattern}`);
-    }
-  }
-
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    if (schema.required) {
-      for (const key of schema.required) {
-        if (!Object.prototype.hasOwnProperty.call(value, key)) add(`missing required property ${key}`);
-      }
-    }
-
-    const definedProperties = schema.properties || {};
-    for (const [key, propertySchema] of Object.entries(definedProperties)) {
-      if (Object.prototype.hasOwnProperty.call(value, key)) {
-        errors.push(...validate(propertySchema, value[key], state, `${at}.${key}`));
-      }
-    }
-
-    if (schema.additionalProperties === false) {
-      for (const key of Object.keys(value)) {
-        if (!Object.prototype.hasOwnProperty.call(definedProperties, key)) {
-          add(`unexpected additional property ${key}`);
-        }
-      }
-    }
-  }
-
-  if (Array.isArray(value)) {
-    if (schema.contains) {
-      const containsMatch = value.some((item, index) => validate(schema.contains, item, state, `${at}[${index}]`).length === 0);
-      if (!containsMatch) add("array does not contain a required matching item");
-    }
-    if (schema.items) {
-      for (const [index, item] of value.entries()) {
-        errors.push(...validate(schema.items, item, state, `${at}[${index}]`));
-      }
-    }
-  }
-
-  return errors;
 }
 
 function assertSchemaValid(schema, value, label) {
@@ -378,6 +253,17 @@ function assertRoundTripInvalid(errors, label) {
 
 const jsonFiles = walk(root).filter((file) => file.endsWith(".json") || file.endsWith(".jsonld"));
 for (const file of jsonFiles) readJson(file);
+
+// A schema may only use keywords the shared validator applies
+// (scripts/lib/json-schema.mjs): a keyword it does not know would be a rule
+// that nothing here checks.
+for (const file of jsonFiles.filter((candidate) => candidate.startsWith("schemas/") && candidate.endsWith(".schema.json"))) {
+  const candidateSchema = readJson(file);
+  const unknown = candidateSchema === undefined ? [] : unsupportedKeywords(candidateSchema);
+  if (unknown.length > 0) {
+    failures.push(`${file}: JSON Schema keyword(s) the validator does not apply: ${unknown.join(", ")}`);
+  }
+}
 
 const schema = readJson("schemas/attestations-v0.1.schema.json");
 if (schema) {

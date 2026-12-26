@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADR 0021: The StayIntent Reference Verifier Applies the Checks the Profile Names | Vacation Rental Protocol</title>
+    <meta name="description" content="spec/stayintent-discovery-v0.1.md §8 names a reference verifier:" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Vacation Rental Protocol (VRP)" />
+    <meta property="og:title" content="ADR 0021: The StayIntent Reference Verifier Applies the Checks the Profile Names" />
+    <meta property="og:description" content="spec/stayintent-discovery-v0.1.md §8 names a reference verifier:" />
+    <meta property="og:url" content="https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="ADR 0021: The StayIntent Reference Verifier Applies the Checks the Profile Names" />
+    <meta name="twitter:description" content="spec/stayintent-discovery-v0.1.md §8 names a reference verifier:" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier" />
+    <link rel="alternate" type="text/markdown" href="https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier.md" title="Markdown source" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .doc { max-width: 80ch; margin: 0 auto; padding: 2.5rem 1.25rem 6rem; line-height: 1.7; }
+      .doc h1, .doc h2, .doc h3, .doc h4 { line-height: 1.25; margin: 2.2em 0 0.6em; }
+      .doc h1 { margin-top: 0.6em; }
+      .doc pre { overflow-x: auto; padding: 1rem; border-radius: 6px; background: #f4f6f5; }
+      .doc pre code { font-size: 0.85em; }
+      .doc table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; margin: 1em 0; }
+      .doc th, .doc td { border: 1px solid #d8dfdc; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+      .doc hr { border: 0; border-top: 1px solid #d8dfdc; margin: 2.5rem 0; }
+      .doc blockquote { margin: 1em 0; padding-left: 1rem; border-left: 3px solid #d8dfdc; color: #5c6863; }
+      .doc .doc-meta { font-size: 0.85rem; color: #5c6863; margin: 0 0 1.5rem; }
+      .doc .doc-meta a { color: inherit; }
+      @media (prefers-color-scheme: dark) {
+        .doc pre { background: #171b1a; }
+        .doc th, .doc td, .doc hr, .doc blockquote { border-color: #2a302e; }
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier#techarticle",
+  "headline": "ADR 0021: The StayIntent Reference Verifier Applies the Checks the Profile Names",
+  "description": "spec/stayintent-discovery-v0.1.md §8 names a reference verifier:",
+  "url": "https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://vacationrentalprotocol.com/#website"
+  },
+  "about": {
+    "@id": "https://vacationrentalprotocol.com/#vrp"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Rouiada Abbas"
+  },
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "encoding": {
+    "@type": "MediaObject",
+    "encodingFormat": "text/markdown",
+    "contentUrl": "https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier.md"
+  },
+  "codeRepository": "https://github.com/vacationrentalprotocol/vrp-spec/blob/main/docs/adr/0021-stayintent-reference-verifier.md"
+}
+    </script>
+  </head>
+  <body>
+<header class="site-header">
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="brand" href="/">VRP</a>
+        <div class="nav-links">
+          <a href="/docs/what-is-vrp">What is VRP?</a>
+          <a href="/docs/source-pack">Source pack</a>
+          <a href="/film">The film</a>
+          <a href="/demo">Watch the agent</a>
+          <a href="/spec/v0.1">Core spec</a>
+          <a href="/spec/v1.0">1.0 candidate</a>
+          <a href="/reference-implementation">Live proof</a>
+          <a href="/verify">Verify offer</a>
+          <a href="/implement">Implement</a>
+          <a href="/implementations">Implementations</a>
+          <a href="/spec/attestations-v0.1">Attestations</a>
+          <a href="/spec/stayintent-discovery-v0.1">StayIntent</a>
+          <a href="/spec/transparency-log-v0.1">Transparency log</a>
+          <a href="/spec/receipt-v1">Receipt</a>
+          <a href="/spec/well-known-uri-v0.1">Well-Known URI</a>
+          <a href="/declarations">Declarations</a>
+          <a href="/docs/interop-and-trust-positioning">Interop</a>
+          <a href="/contexts/v1">Context</a>
+          <a href="/schemas/attestations-v0.1.schema.json">Schema</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="doc">
+      <p class="doc-meta">Documentation · <a href="https://vacationrentalprotocol.com/docs/adr/0021-stayintent-reference-verifier.md">Markdown source</a> · <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/docs/adr/0021-stayintent-reference-verifier.md">Edit on GitHub</a> · CC0 1.0</p>
+      <article>
+<h1 id="adr-0021-the-stayintent-reference-verifier-applies-the-checks-the-profile-names">ADR 0021: The StayIntent Reference Verifier Applies the Checks the Profile Names</h1>
+<p><strong>Status:</strong> Proposed <strong>Date:</strong> 2026-12-18 (proposed)</p>
+<h2 id="context">Context</h2>
+<p><code>spec/stayintent-discovery-v0.1.md</code> §8 names a reference verifier:</p>
+<blockquote><strong>Reference verifier</strong> (<code>scripts/verify-stayintent.mjs</code>): independently checks a response shape + that a pointed node's offer verifies — anyone can run it.</blockquote>
+<p>Measured on 2026-12-17 (03:41 to 03:57 UTC) against the script as it stood at <code>51ac98d</code>, unchanged at <code>00768e0</code>:</p>
+<ul><li>The response <code>{&quot;nodes&quot;: []}</code> was reported as <code>StayIntent conformance OK.</code> with exit 0. The response schema refuses it: <code>protocol</code>, <code>protocol_version</code> and <code>match</code> are missing. The script read neither StayIntent schema.</li><li>Of 25 malformed responses, 14 were reported OK while the response schema refuses them, and one made the script stop with an uncaught error.</li><li>A monetary value was found only under a key whose name contained one of six words, and only when the value was a number or a string with a digit. A ranking signal was found only under a key whose name contained one of four words.</li><li>Any error in the network step was printed as &quot;live skipped&quot; and counted as passed. A node that did not exist, or that answered 500, gave exit 0.</li><li>The offer's content was not read: an offer for other dates and guests, an offer that expired in 2020 and an offer signed for another domain were each reported OK. A key id absent from the JWKS fell back to the first key.</li><li>The script was run by nothing: no npm script, no workflow.</li></ul>
+<p>A green run therefore did not show what §8 says the verifier checks. No offer signature could be forged through this, and VRP Core's own verifiers (<code>conformance.mjs</code>, <code>verify-host-domain.mjs</code>, <code>verify-offer-rules.mjs</code>, <code>vrp-verify</code>) are not affected.</p>
+<p>An independent review of the first correction found two more faults, both corrected before this record was proposed: started through a symbolic link, the script ran nothing and exited 0; and a node whose host-owned check could not run was still listed, with its offer said to be quotable, while the verdict was INCOMPLETE.</p>
+<h2 id="decision">Decision</h2>
+<p><strong>D1. Shape.</strong> The verifier applies <code>schemas/stayintent-query-v0.1.schema.json</code> to the query and <code>schemas/stayintent-response-v0.1.schema.json</code> to the response, with the same validator the repository's own check uses. That validator now refuses a schema that uses a keyword it does not apply, so a rule in a schema cannot be skipped unnoticed.</p>
+<p><strong>D2. Three verdicts.</strong></p>
+<ul><li>PASS (exit 0): every required check ran and held.</li><li>FAIL (exit 1): the verifier holds a document that breaks a rule: the query, the response, or a document that a node served.</li><li>INCOMPLETE (exit 3): no check failed, but a required check could not run, so there was no document to judge: no network, a node that did not answer or answered with an HTTP status other than 2xx, a redirect off the node (not followed, VRP v0.1 §2), no copy of the two domain lists, a stay that has passed or may have passed at the property, or a limit of the verifier on a node's document (3 redirects, 1 MB, 64 levels, 20 000 values).</li></ul>
+<p>A check that did not run never counts as passed (VRP v0.1 §9: &quot;Unreachable is not the same as negated&quot;). The process exits 0 only after a PASS, whether it is started by its own path or through a link to it. The clock is read when each node's offer arrives. A node is listed with what its signed offer states only when every check of that node ran and held. Text taken from the response or from a node is printed with control characters and line breaks replaced, so that input cannot write a line that reads like a verdict.</p>
+<p><strong>D3. The node is the authority.</strong> For each pointed node the verifier fetches the node's own discovery document, its JWKS and its signed offer for the dates and guests asked for, and applies VRP v0.1 §2, §5, §5.1, §6 and §7 with the functions the repository already has. No new cryptographic code.</p>
+<p><strong>D4. Readings where the text is silent.</strong> These are the part of this record the maintainers decide:</p>
+<ol><li>A pointer in the response (<code>jwks_url</code>, <code>verified_stay_offer_endpoint</code>) must equal the value the node's own discovery document declares, and a <code>discovery</code> pointer must be the one place VRP v0.1 §2 names, with no query and no fragment. A response that points elsewhere on the same node is refused.</li><li><code>match: &quot;yes&quot;</code> with an empty <code>nodes</code> list is refused. The schema allows it.</li><li>A list inside <code>trust_summary</code> holds strings only (§4.3: &quot;boolean facts or references&quot;). The schema does not constrain the items.</li><li>FAIL needs a document that breaks a rule. Anything else that keeps a check from running gives INCOMPLETE, including an HTTP status other than 2xx (VRP v0.1 §9 names &quot;HTTP failure&quot; and &quot;blocked fetch&quot; as unknown) and a redirect that §2 forbids a verifier to follow.</li><li>Monetary values and ranking signals are searched for by key name, by two fixed word lists, and in text by an amount beside a currency or a rank word beside a number. This is a heuristic, not a definition: it does not find every way to state a price or a rank, and it refuses a harmless name that holds one of the words, for example <code>price_exact: true</code> in <code>trust_summary</code>.</li><li>The dates in a query are checked as real calendar dates, check-out after check-in, also when nothing matches. The query schema checks only their pattern.</li><li>A query or a response nested deeper than 64 levels, or holding more than 20 000 values, is FAIL: the verifier holds the document, and no valid StayIntent document is that large. The same limit on a node's document gives INCOMPLETE (D2).</li></ol>
+<p><strong>D5. The tests run.</strong> <code>scripts/verify-stayintent-vectors.mjs</code> joins <code>npm test</code>: a local test index and a local test node, a clock the test controls, and no request that leaves the machine.</p>
+<p><strong>D6. No normative text changes.</strong> The gaps this work found in the profile are listed below for a later record.</p>
+<h2 id="consequences">Consequences</h2>
+<ul><li><strong>Version class.</strong> A correction under the &quot;Before 1.0&quot; paragraph of GOVERNANCE.md §5: it changes what the reference verifier accepts and leaves <code>protocol_version</code> at <code>0.1</code>. No schema and no specification text changes.</li><li><strong>What stops being accepted.</strong> A response that the response schema refuses; <code>match</code> and <code>nodes</code> that disagree; a monetary value or ranking signal under a name the old lists did not have; a pointer that is not a node URL of the node it names, or not the node's own; a node on an IP address, a single label or a platform's name; an offer for another stay, another domain, an unknown key id or a lifetime that has ended; and any run in which a required check did not happen.</li><li><strong>Known nodes, measured.</strong> The reference node, measured on 2026-12-17 at 21:11 UTC with the corrected verifier, live copies of the two domain lists and a stay in February 2027: PASS, 17 checks. The other signing node listed in <code>IMPLEMENTATIONS.md</code> was not measured in this round. No index known to the maintainers answers in the StayIntent response format, so no index is known to be affected.</li><li><strong>The committed positive vector.</strong> Its stay (November 2026) has passed. The verifier reports INCOMPLETE for it, by design: a past stay cannot be asked for. The vector is unchanged.</li><li><strong>Migration path.</strong> An index adopts the response schema as published and points at the URLs each node declares. A node has nothing to change if it already passes VRP Core's own checks.</li><li><strong>Substantive</strong> under GOVERNANCE.md §4 and §5: this record, a review period of at least seven days, and consensus of the maintainers.</li><li><strong>Handled privately</strong> under SECURITY.md until the correction is merged.</li><li><strong>Open pull request 191</strong> changes the same three files (<code>validate-artifacts.mjs</code>, the StayIntent README, <code>package.json</code>) and both StayIntent schemas. Whichever is merged second resolves the overlap.</li></ul>
+<h2 id="gaps-in-the-profile-for-a-later-record-nothing-changed-here">Gaps in the profile, for a later record (nothing changed here)</h2>
+<ol><li>The response schema allows <code>match: &quot;yes&quot;</code> with no nodes.</li><li>The schema does not constrain the items of a list in <code>trust_summary</code>.</li><li>§5 does not name the node's discovery document, which VRP v0.1 §7 requires.</li><li>Nothing a node publishes lets a verifier check place or capabilities.</li><li>The profile defines no transport or endpoint for the query.</li><li>§4.3 lists <code>federation_member</code>, which an agent cannot reproduce by fetching the node, and which belongs to one implementation.</li><li>The query schema makes dates and guests optional; §5 needs them.</li><li>§7 refers to an alias table that the repository does not contain.</li><li>§4.3 requires that every field of <code>trust_summary</code> be reproducible by fetching the node, and does not say how. The verifier therefore does not check the values.</li><li>§3 names <code>{lat, lng, radius_km}</code>; the query schema accepts <code>lat</code> and <code>lng</code> without <code>radius_km</code>. The verifier follows the schema.</li></ol>
+      </article>
+    </main>
+  </body>
+</html>

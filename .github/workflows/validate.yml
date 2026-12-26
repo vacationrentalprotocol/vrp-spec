@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: read
+  # The review-period step reads the pull request's reviews.
+  pull-requests: read
 
 jobs:
   validate:
@@ -20,12 +22,19 @@ jobs:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "22"
 
       - name: Validate artifacts
         run: npm test
+
+      # RFC 9116 section 5.3: a stale security.txt is worse than none. The
+      # answer depends on the date, so it is not part of npm test. When this
+      # fails: confirm the contacts in .well-known/security.txt still work,
+      # then set a new Expires date there (less than a year ahead).
+      - name: security.txt is not expired or about to expire (RFC 9116 section 2.5.5)
+        run: npm run check-security-txt-expiry
 
       - name: Updated-stamp guard (spec content changed => landing-page stamp bumped)
         if: github.event_name == 'pull_request'
@@ -39,6 +48,26 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check-sitemap
 
+      # GOVERNANCE.md §4: a substantive change (spec/, schemas/, contexts/,
+      # docs/adr/, GOVERNANCE.md) waits seven days and two maintainer
+      # approvals. This job is a required check, so the step keeps the merge
+      # button closed until then. The rule is read from the base branch when it
+      # is there, so a pull request cannot loosen the rule it is judged by.
+      # review-period-recheck.yml runs the step again when time or a review
+      # changes its answer. The step name is read there: keep the two in step.
+      - name: Review period (GOVERNANCE.md §4)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin ${{ github.base_ref }}
+          if git cat-file -e origin/${{ github.base_ref }}:scripts/check-review-period.mjs 2>/dev/null; then
+            git show origin/${{ github.base_ref }}:scripts/check-review-period.mjs > "$RUNNER_TEMP/check-review-period.mjs"
+            node "$RUNNER_TEMP/check-review-period.mjs" origin/${{ github.base_ref }}
+          else
+            node scripts/check-review-period.mjs origin/${{ github.base_ref }}
+          fi
+
   markdown:
     name: Markdown integrity
     runs-on: ubuntu-latest
@@ -47,7 +76,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Lint Markdown structure
-        uses: DavidAnson/markdownlint-cli2-action@696eb3f2509270d7b882d2aa68347bc676e7af34 # v25.0.0
+        uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
         with:
           globs: |
             **/*.md

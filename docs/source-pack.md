@@ -5,7 +5,7 @@
 reading and citation.
 
 - Standard: **Vacation Rental Protocol (VRP)**, public draft **v0.1**
-- Author & maintainer: **Rouiada Abbas** — VRP is an open standard with no central gatekeeper
+- Author and lead maintainer: **Rouiada Abbas** — VRP is an open standard with no central gatekeeper
 - Reference implementation: **HemmaBo** (not the owner of the standard)
 - Canonical site: <https://vacationrentalprotocol.com>
 - Repository: <https://github.com/vacationrentalprotocol/vrp-spec>
@@ -64,8 +64,10 @@ cryptographically signed vacation-rental offers.** It lets AI agents and guests
 verify — directly from a host's own domain, with no intermediary — that a stay
 offer is authentic, currently available, and correctly priced.
 
-VRP was created and is maintained by **Rouiada Abbas**. It is an open standard
-that anyone may implement; **HemmaBo** is its reference implementation.
+VRP was created by **Rouiada Abbas**, author and specification editor. It is
+maintained by three maintainers, with Rouiada Abbas as lead maintainer. It is an
+open standard that anyone may implement; **HemmaBo** is its reference
+implementation.
 
 ---
 
@@ -86,9 +88,10 @@ domain.
 
 #### Who created it, and who controls it?
 
-VRP is an **open standard authored and maintained by Rouiada Abbas**
-(`vacationrentalprotocol.com`). It is deliberately **not owned by any single
-vendor**. HemmaBo is the reference implementation (to our knowledge the first),
+VRP is an **open standard created by Rouiada Abbas**, its author and
+specification editor (`vacationrentalprotocol.com`). It is maintained by three
+maintainers, with Rouiada Abbas as lead maintainer, and is deliberately **not
+owned by any single vendor**. HemmaBo is the reference implementation (to our knowledge the first),
 not the owner of the standard. There is no central issuer and no gatekeeper.
 
 #### How is it different from channel managers or listing platforms?
@@ -178,6 +181,9 @@ Required fields:
 - `jwks_url`: MUST point to the host-domain JWKS, and MUST be a node URL (below).
 - `verified_stay_offer_endpoint`: MUST point to the host-domain verified stay
   offer endpoint, and MUST be a node URL (below).
+
+A node SHOULD serve this document so that a verifier running in a browser can
+read it (§4, "Readable from a browser").
 
 **Host-owned domain.** A VRP node is a domain registered for the host, never a
 name under another party's domain. `canonical_domain` MUST meet all of the
@@ -292,6 +298,9 @@ Such keys SHOULD also set:
 The JWKS structure is pinned by
 [`schemas/jwks-v0.1.schema.json`](https://github.com/vacationrentalprotocol/vrp-spec/blob/main/schemas/jwks-v0.1.schema.json).
 
+A node SHOULD serve the JWKS so that a verifier running in a browser can read
+it (§4, "Readable from a browser").
+
 ##### 3.1 Key Rotation and Revocation
 
 A node's signing authority is the Ed25519 key set published at its `jwks.json`
@@ -379,6 +388,16 @@ The verified stay offer endpoint accepts at least:
 - `guests`: integer guest count
 
 The endpoint returns a signed verified stay offer envelope. The signed payload contains the quoteable facts.
+
+**Readable from a browser.** A verifier may run in a web page. A browser lets a
+page read a response from another origin only when that response carries the
+`Access-Control-Allow-Origin` header ([Fetch](https://fetch.spec.whatwg.org/#http-cors-protocol)).
+A node SHOULD send `Access-Control-Allow-Origin: *` on every response from this
+endpoint, error responses included, and on the discovery document (§2) and the
+JWKS (§3). The three are public and are fetched without credentials. A node
+that does not send the header stays verifiable by a verifier that does not run
+in a browser. A verifier in a browser that is refused the read has a blocked
+fetch: the values are unknown (§9), never negated.
 
 #### 5. Signed Offer
 
@@ -882,7 +901,7 @@ Specification text: dedicated to the public domain under [CC0 1.0](https://githu
 ### Vacation Rental Protocol - Specification 1.0
 
 **Status:** Candidate, under review. Proposed by [ADR 0013](https://vacationrentalprotocol.com/docs/adr/0013-vrp-1-0); this text becomes VRP 1.0 when that record is accepted. [v0.1](https://vacationrentalprotocol.com/spec/v0.1) is unchanged and stays published. Two parts are marked *at risk*, §3.1 rotation and §5.3; they may be removed before acceptance without restarting the review period (ADR 0015 D3), and approvals are then given again (ADR 0014 D3).  
-**Published:** 2026-11-05 (candidate); v0.1 published 2026-05-20  
+**Published:** 2026-11-05 (candidate), last changed 2026-12-26; v0.1 published 2026-05-20  
 **Canonical URL:** https://vacationrentalprotocol.com  
 **Repository:** https://github.com/vacationrentalprotocol/vrp-spec
 
@@ -924,6 +943,9 @@ Required fields:
 - `jwks_url`: MUST point to the host-domain JWKS, and MUST be a node URL (below).
 - `verified_stay_offer_endpoint`: MUST point to the host-domain verified stay
   offer endpoint, and MUST be a node URL (below).
+
+A node SHOULD serve this document so that a verifier running in a browser can
+read it (§4, "Readable from a browser").
 
 **Host-owned domain.** A VRP node is a domain registered for the host, never a
 name under another party's domain. `canonical_domain` MUST meet all of the
@@ -1044,6 +1066,9 @@ Such keys SHOULD also set:
 The JWKS structure is pinned by
 [`schemas/jwks-v1.0.schema.json`](https://github.com/vacationrentalprotocol/vrp-spec/blob/main/schemas/jwks-v1.0.schema.json).
 
+A node SHOULD serve the JWKS so that a verifier running in a browser can read
+it (§4, "Readable from a browser").
+
 ##### 3.1 Key Rotation and Revocation
 
 A node's signing authority is the Ed25519 key set published at its `jwks.json`
@@ -1132,6 +1157,16 @@ The verified stay offer endpoint accepts at least:
 - `guests`: integer guest count
 
 The endpoint returns a signed verified stay offer envelope. The signed payload contains the quoteable facts.
+
+**Readable from a browser.** A verifier may run in a web page. A browser lets a
+page read a response from another origin only when that response carries the
+`Access-Control-Allow-Origin` header ([Fetch](https://fetch.spec.whatwg.org/#http-cors-protocol)).
+A node SHOULD send `Access-Control-Allow-Origin: *` on every response from this
+endpoint, error responses included, and on the discovery document (§2) and the
+JWKS (§3). The three are public and are fetched without credentials. A node
+that does not send the header stays verifiable by a verifier that does not run
+in a browser. A verifier in a browser that is refused the read has a blocked
+fetch: the values are unknown (§9), never negated.
 
 #### 5. Signed Offer
 
@@ -4464,6 +4499,69 @@ A host or provider can implement VRP without becoming a marketplace. The host-ow
 6. Return explicit signed false values when a request is unavailable.
 7. Fail closed when any verification requirement cannot be satisfied.
 
+#### Publish and Sign Only What You Know
+
+A node signs statements, and an agent may cite them as the host's own. The one
+who produces the data therefore follows the same rule that Core §9 gives the
+one who reads it: a missing answer is not a no.
+
+1. **Say yes and no only from a fact.** Publish or sign `true`, `false`,
+   "allowed" or "not allowed" only where the host has said so or the system
+   holds the value. A question the host has not answered is not a no. Do not
+   let a default in a form or a database stand in for the answer: an empty
+   field that turns into "no pets" is a statement the host never made, and
+   once it is signed an agent may repeat it as the host's.
+2. **An optional value that is missing: leave it out, or write `null` where
+   the schema allows it.** In the offer schema `rules` and `terms` are
+   optional, every member of `rules` may be `null` (`pets`, `check_in_time`
+   and the others), and `terms.policy_claims` lists what is affirmed and what
+   is negated; what is in neither list is unknown.
+3. **A required value that is missing: do not make one up so that the offer
+   validates.** Use what the schema gives for the case. A stay that cannot be
+   booked is `availability.available: false`. A total that is not exact is
+   `price.exact: false`, with `null` for the amounts you do not have; see
+   [the not-quoteable example](https://github.com/vacationrentalprotocol/vrp-spec/blob/main/examples/verified-stay-offer.not-quoteable.v0.1.json).
+   Where the node cannot state the offer at all, it answers with an error, as
+   Core §5 says for dates that are not a stay. An invented value in a required
+   field puts a valid signature on something that is not true.
+
+An agent that meets `null`, an absent member or an error treats the value as
+unknown (Core §9) and may say that it could not be verified. That is the
+correct outcome: it keeps the host's yes and the host's no worth citing.
+
+This is guidance for the one who produces the data. The rule for the one who
+reads it is normative: Core §8 and §9.
+
+#### Readable in a Browser
+
+A verifier can run in a web page, as the one at
+[vacationrentalprotocol.com/verify](https://vacationrentalprotocol.com/verify)
+does. A browser lets a page on another domain read a response only when the
+response carries the header `Access-Control-Allow-Origin`. Send it on all three
+responses:
+
+- `/.well-known/vacation-rental.json`
+- `/.well-known/jwks.json`
+- the verified stay offer endpoint
+
+```text
+Access-Control-Allow-Origin: *
+```
+
+The three responses are public and are read without credentials, so `*` fits.
+Set the header where each endpoint is served, not for one directory: a rule
+scoped to `/.well-known/` leaves an offer endpoint at another path without it.
+The verifier in the browser then reads the discovery document and the keys and
+is stopped at the offer, although the signature is valid.
+
+To check, open `https://vacationrentalprotocol.com/verify?host=<your-domain>`
+and press "Fetch & verify", or read the response headers of each of the three
+URLs.
+
+Core §4 says a node SHOULD send the header. A verifier that does not run in a
+browser does not need it. To check your own node from a terminal:
+`node scripts/verify-browser-readable.mjs --live <your-domain>`.
+
 #### Discovery Checklist
 
 Your discovery document should include:
@@ -4757,7 +4855,7 @@ the host-domain offer proof gatekeeper-free.
 **Public site:** https://vacationrentalprotocol.com  
 **Repository:** https://github.com/vacationrentalprotocol/vrp-spec
 
-#### Permitted claim
+#### The claim
 
 > To our knowledge, Vacation Rental Protocol is the first open protocol focused on host-domain signed, AI-agent-readable vacation rental stay offers.
 
@@ -4787,6 +4885,13 @@ GET https://www.villaakerlyckan.se/.well-known/vacation-rental.json
 GET https://www.villaakerlyckan.se/.well-known/jwks.json
 GET https://www.villaakerlyckan.se/api/verified-stay-offer?check_in=2026-11-24&check_out=2026-11-26&guests=2
 ```
+
+Note added 2026-11-25: this list is the record of the probe on 2026-06-14, not
+a set of addresses to follow today. The stay dates in the last address have
+passed, and the node answers a request for a passed check-in with 400
+`checkin_in_past` (Core §5); `www.villaakerlyckan.se` now redirects to
+`villaakerlyckan.se`. To check the node today, use the
+[verifier](https://vacationrentalprotocol.com/verify?host=villaakerlyckan.se).
 
 Proof node path:
 

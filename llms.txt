@@ -8,6 +8,7 @@ Repository: https://github.com/vacationrentalprotocol/vrp-spec
 Current draft: v0.1
 The vacation-rental.json well-known URI suffix is registered in the IANA Well-Known URIs registry (provisional, 2026-08-19): https://www.iana.org/assignments/well-known-uris/
 Vacation Rental Protocol is a participant in the W3C Agent Conformance and Benchmarking Community Group (Rouiada Abbas): https://www.w3.org/community/agent-conformance/participants
+VRP offer verification was submitted to the IETF as an individual Internet-Draft (work in progress) by Rouiada Abbas: https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/
 
 ## What is a VRP vacation rental?
 
@@ -135,7 +136,7 @@ Operational agent procedure (Agent Skills format): skills/vrp-verify-stay-offer/
 - Host discovery: https://villaakerlyckan.se/.well-known/vacation-rental.json
 - Node JWKS: https://villaakerlyckan.se/.well-known/jwks.json
 - Signed offer endpoint: https://villaakerlyckan.se/api/verified-stay-offer
-- UCP checkout discovery: https://villaakerlyckan.se/.well-known/ucp
+- UCP profile: https://villaakerlyckan.se/.well-known/ucp
 
 ## Implementations
 

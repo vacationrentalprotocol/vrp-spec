@@ -11,6 +11,7 @@
     "verify-three-state": "node scripts/verify-three-state-fixtures.mjs",
     "verify-receipt-vectors": "node scripts/verify-receipt-vectors.mjs",
     "verify-offer-vectors": "node scripts/verify-offer-vectors.mjs",
+    "verify-version-vectors": "node scripts/verify-version-vectors.mjs",
     "verify-web-verifier": "node scripts/verify-web-verifier.mjs",
     "verify-crit": "node scripts/verify-crit.mjs",
     "verify-stay-form": "node scripts/verify-stay-form.mjs",
@@ -22,6 +23,8 @@
     "verify-node-page": "node scripts/verify-node-page.mjs",
     "verify-node-page:live": "node scripts/verify-node-page.mjs --live",
     "verify-browser-readable": "node scripts/verify-browser-readable.mjs",
+    "verify-offer-request": "node scripts/verify-offer-request.mjs",
+    "verify-extensibility": "node scripts/verify-extensibility.mjs",
     "verify-browser-readable:live": "node scripts/verify-browser-readable.mjs --live",
     "verify-review-period": "node scripts/verify-review-period.mjs",
     "check-review-period": "node scripts/check-review-period.mjs",
@@ -36,7 +39,8 @@
     "build-sitemap": "node scripts/build-sitemap.mjs",
     "check-sitemap": "node scripts/build-sitemap.mjs --check",
     "generate-vectors": "node scripts/generate-conformance-vectors.mjs",
-    "test": "npm run validate && npm run verify-vectors && npm run verify-offer-schema && npm run verify-attestations && npm run verify-three-state && npm run verify-receipt-vectors && npm run verify-offer-vectors && npm run verify-crit && npm run verify-web-verifier && npm run verify-stay-form && npm run verify-web-pages && npm run verify-tlog-vectors && npm run verify-host-domain && npm run verify-offer-rules && npm run verify-stayintent-vectors && npm run verify-node-page && npm run verify-browser-readable && npm run verify-review-period && npm run check-public-routes && npm run check-license && npm run check-source-pack && npm run check-pages && npm run verify-agent-signals && npm run verify-security-txt",
+    "conformance-report": "node scripts/conformance-report.mjs",
+    "test": "npm run validate && npm run verify-vectors && npm run verify-offer-schema && npm run verify-attestations && npm run verify-three-state && npm run verify-receipt-vectors && npm run verify-offer-vectors && npm run verify-version-vectors && npm run verify-crit && npm run verify-web-verifier && npm run verify-stay-form && npm run verify-web-pages && npm run verify-tlog-vectors && npm run verify-host-domain && npm run verify-offer-rules && npm run verify-stayintent-vectors && npm run verify-node-page && npm run verify-browser-readable && npm run verify-offer-request && npm run verify-extensibility && npm run verify-review-period && npm run check-public-routes && npm run check-license && npm run check-source-pack && npm run check-pages && npm run verify-agent-signals && npm run verify-security-txt",
     "build-pages": "node scripts/build-pages.mjs",
     "check-pages": "node scripts/build-pages.mjs --check"
   }

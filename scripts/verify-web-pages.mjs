@@ -18,6 +18,9 @@
 //              schema itself (scripts/lib/schema-mutations.mjs): neither page
 //              may show a schema-invalid offer as safe to quote (Core §9), and
 //              both still show a valid one, with or without optional members.
+//   unknown  — members, keys and a key address the page does not know (1.0 §3,
+//              §5.5, §5.6): ignored, never an error, never shown as verified;
+//              the one exception is `request`.
 //   price    — a signed amount as a person reads it, minor units respected.
 //   lifetime — a result stands for its request and only until valid_until.
 //   receipts — verify-receipt.html: the node key's alg label, the log key's,
@@ -35,12 +38,16 @@ import { webcrypto, createHash } from "node:crypto";
 import vm from "node:vm";
 import { verifyReceipt } from "../lib/vrp-receipt.mjs";
 import { schemaMutations } from "./lib/schema-mutations.mjs";
+import { offerRequest } from "./verify-offer-request.mjs";
+import { unrecognizedMembers } from "./verify-extensibility.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = (page) => readFileSync(join(repoRoot, page), "utf8");
-const OFFER_SCHEMA_PATH = "/schemas/verified-stay-offer-v0.1.schema.json";
-const OFFER_SCHEMA_TEXT = readFileSync(join(repoRoot, "schemas", "verified-stay-offer-v0.1.schema.json"), "utf8");
+const OFFER_SCHEMA_PATH = "/schemas/verified-stay-offer-v1.0.schema.json";
+const OFFER_SCHEMA_TEXT = readFileSync(join(repoRoot, "schemas", "verified-stay-offer-v1.0.schema.json"), "utf8");
 const OFFER_SCHEMA = JSON.parse(OFFER_SCHEMA_TEXT);
+// Core v0.1's edition, unchanged: what it accepts, the 1.0 edition accepts (ADR 0013 D2).
+const OFFER_SCHEMA_V01 = JSON.parse(readFileSync(join(repoRoot, "schemas", "verified-stay-offer-v0.1.schema.json"), "utf8"));
 
 let passed = 0;
 const failures = [];
@@ -109,7 +116,7 @@ function load(page, { search = "", hash = "", respond = () => undefined } = {}) 
     }
   }
   const elements = new Map();
-  const state = { focused: null, fetched: [] };
+  const state = { focused: null, fetched: [], requests: [] };
   const element = (id) => {
     const classes = new Set();
     let inner = "";
@@ -141,9 +148,10 @@ function load(page, { search = "", hash = "", respond = () => undefined } = {}) 
     if (!elements.has(id)) elements.set(id, element(id));
     return elements.get(id);
   };
-  const fetch = async (url) => {
+  const fetch = async (url, init = {}) => {
     url = String(url);
     state.fetched.push(url);
+    state.requests.push({ url, method: init.method ?? "GET", body: init.body ?? null });
     const answer = await respond(url);
     if (!answer) throw new TypeError("Failed to fetch");
     const body = answer.body;
@@ -239,7 +247,7 @@ const DISCOVERY = {
 };
 // The node as a function of the URL. `change` edits the payload before it is
 // signed; `changeEnvelope` edits the response after; `hold` delays the offer.
-function nodeAnswers({ change, changeEnvelope, key = node.pub, header, discovery = DISCOVERY, hold, schema = OFFER_SCHEMA_TEXT } = {}) {
+function nodeAnswers({ change, changeEnvelope, key = node.pub, keys = [key], header, discovery = DISCOVERY, hold, schema = OFFER_SCHEMA_TEXT } = {}) {
   return async (url) => {
     // The page asks the site it came from for the offer schema.
     if (url === OFFER_SCHEMA_PATH) return schema === null ? { status: 404, body: "{}" } : { status: 200, body: schema };
@@ -247,7 +255,8 @@ function nodeAnswers({ change, changeEnvelope, key = node.pub, header, discovery
     if (url.includes("gtlds.json")) return { status: 200, body: { gTLDs: [] } };
     if (url.endsWith("/.well-known/agent-traversal.json")) return { status: 200, body: { node: HOST } };
     if (url.endsWith("/.well-known/vacation-rental.json")) return { status: 200, body: discovery };
-    if (url.endsWith("/.well-known/jwks.json")) return { status: 200, body: { keys: [key] } };
+    // The keys stand where the discovery document says, and nowhere else (1.0 §3).
+    if (url === discovery.jwks_url) return { status: 200, body: { keys } };
     if (url.includes("/api/verified-stay-offer")) {
       if (hold) await hold;
       const q = new URL(url).searchParams;
@@ -293,11 +302,17 @@ const demoLog = (p) => p.el("log").children.map((c) => c.innerHTML).join("\n");
         return false;
       }
     };
-    check(`jws ${page}: a key labelled EdDSA and a genuine signature verify`, await run(jws, [node.pub]));
-    for (const label of ["ES256", "none", "ed25519", "Ed25519", "", null, undefined]) {
+    // 1.0 §3, §5 (ADR 0017): two names of the one operation, on the key and in
+    // the header, and the two need not be the same one.
+    for (const label of ["EdDSA", "Ed25519"]) {
+      for (const alg of ["EdDSA", "Ed25519"]) {
+        check(`jws ${page}: a key labelled ${label}, header alg ${alg} and a genuine signature verify`, await run(await node.sign(payload, { alg, kid: node.kid }), [relabel(node.pub, label)]));
+      }
+    }
+    for (const label of ["ES256", "none", "ed25519", "eddsa", "", null, undefined]) {
       check(`jws ${page}: key alg ${label === undefined ? "absent" : JSON.stringify(label)} is refused`, !(await run(jws, [relabel(node.pub, label)])));
     }
-    for (const header of [{ alg: "none", kid: node.kid }, { alg: "ES256", kid: node.kid }, { alg: "Ed25519", kid: node.kid }, { kid: node.kid }, { alg: "EdDSA" }]) {
+    for (const header of [{ alg: "none", kid: node.kid }, { alg: "ES256", kid: node.kid }, { alg: "ed25519", kid: node.kid }, { kid: node.kid }, { alg: "EdDSA" }, { alg: "Ed25519" }]) {
       check(`jws ${page}: header ${JSON.stringify(header)} is refused`, !(await run(await node.sign(payload, header), [node.pub])));
     }
     check(`jws ${page}: a key that is not OKP/Ed25519 is refused`, !(await run(jws, [{ ...node.pub, kty: "EC", crv: "P-256" }])));
@@ -344,7 +359,15 @@ const OFFERS = [
   ["price.currency in lower case", { change: (o) => (o.price.currency = "eur") }, false],
   ["price.minor_unit absent", { change: (o) => delete o.price.minor_unit }, false],
   ["a required field absent (property)", { change: (o) => delete o.property }, false],
+  // 1.0 §2, §5, §7 (ADR 0013 D2): two known version strings, declared by the
+  // discovery document and by the offer separately; every pair of them holds.
+  ["the offer declares 1.0, the discovery document 0.1", { change: (o) => (o.protocol_version = "1.0") }, true],
+  ["the discovery document declares 1.0, the offer 0.1", { discovery: { ...DISCOVERY, protocol_version: "1.0" } }, true],
+  ["both declare 1.0, and both algorithm names say Ed25519", { change: (o) => (o.protocol_version = "1.0"), discovery: { ...DISCOVERY, protocol_version: "1.0" }, header: { alg: "Ed25519", kid: node.kid }, key: relabel(node.pub, "Ed25519") }, true],
   ["protocol_version 9.9", { change: (o) => (o.protocol_version = "9.9") }, false],
+  ["protocol_version 0.2", { change: (o) => (o.protocol_version = "0.2") }, false],
+  ["protocol_version the number 1", { change: (o) => (o.protocol_version = 1) }, false],
+  ["no protocol_version in the offer", { change: (o) => delete o.protocol_version }, false],
   ["the returned offer differs from the signed one", { changeEnvelope: (e) => (e.offer.price.agent_total = 1) }, false],
   ["no returned offer beside the signature", { changeEnvelope: (e) => delete e.offer }, false],
   ["signed by a key labelled ES256", { key: relabel(node.pub, "ES256") }, false],
@@ -353,6 +376,7 @@ const OFFERS = [
   ["P09: the same extension listed in crit", { header: { alg: "EdDSA", kid: node.kid, "x-judge": "synthetic", crit: ["x-judge"] } }, false],
   ["the discovery document names another domain", { discovery: { ...DISCOVERY, canonical_domain: "other.example" } }, false],
   ["the discovery document declares another version", { discovery: { ...DISCOVERY, protocol_version: "9.9" } }, false],
+  ["the discovery document declares no version", { discovery: (({ protocol_version, ...rest }) => rest)(DISCOVERY) }, false],
   ["the offer endpoint is on another domain", { discovery: { ...DISCOVERY, verified_stay_offer_endpoint: "https://other.example/api/verified-stay-offer" } }, false],
 ];
 for (const [name, options, safe] of OFFERS) {
@@ -394,6 +418,16 @@ for (const [name, options, safe] of OFFERS) {
   check("demo.html, a good run: the log shows the statuses received", (demoLog(ok).match(/→ <span class="ok">200<\/span>/g) ?? []).length === 4 && /found an available window/.test(demoLog(ok)), demoLog(ok));
 }
 
+// ── the request: GET, the stay in the query component, no body (1.0 §4) ─────
+for (const [page, p] of [["verify.html", await runVerify({})], ["demo.html", await runDemo({})]]) {
+  const asked = p.state.requests.filter((r) => r.url.startsWith(DISCOVERY.verified_stay_offer_endpoint));
+  same(`request ${page}: one request to the offer endpoint`, asked.length, 1);
+  const q = new URL(asked[0]?.url ?? "https://none.invalid/").searchParams;
+  const stay = { check_in: q.get("check_in"), check_out: q.get("check_out"), guests: q.get("guests") };
+  same(`request ${page}: it is the request 1.0 §4 describes`, JSON.stringify(asked[0]), JSON.stringify((({ url, method, body }) => ({ url, method, body }))(offerRequest(DISCOVERY.verified_stay_offer_endpoint, stay))));
+  check(`request ${page}: every request the page makes is a GET without a body`, p.state.requests.every((r) => r.method === "GET" && r.body === null));
+}
+
 // ── schema: the matrix comes from the schema, not from what a page reads ────
 {
   check("schema: the pages are given the repository's schema, with the offer payload in it", OFFER_SCHEMA.$defs && typeof OFFER_SCHEMA.$defs.offerPayload === "object");
@@ -403,6 +437,7 @@ for (const [name, options, safe] of OFFERS) {
   for (const page of pagesValidate ? ["verify.html", "demo.html"] : []) {
     const { schemaFaults, offerShapeFaults } = load(page).context;
     same(`schema ${page}: the control offer is valid under the offer schema`, JSON.stringify(schemaFaults(OFFER_SCHEMA, "#/$defs/offerPayload", control)), "[]");
+    same(`schema ${page}: the control offer is valid under the v0.1 edition as well`, JSON.stringify(schemaFaults(OFFER_SCHEMA_V01, "#/$defs/offerPayload", control)), "[]");
     check(`schema ${page}: without a schema the shape is unknown, not valid`, offerShapeFaults(null, control).length === 1);
     for (const file of ["verified-stay-offer.signed.v0.1.json"]) {
       const example = JSON.parse(readFileSync(join(repoRoot, "examples", "conformance", file), "utf8"));
@@ -448,6 +483,85 @@ for (const [name, options, safe] of OFFERS) {
     const d = await runDemo({ change });
     check(`schema, review case ${name}: verify.html is not green, and says the shape is why`, !verifySaysGreenAnywhere(v) && /does not have the VRP §5 shape/.test(v.el("verdict").textContent), v.el("verdict").textContent);
     check(`schema, review case ${name}: demo.html is not green, and says the shape is why`, !demoSaysGreenAnywhere(d) && /does not have the VRP §5 shape/.test(demoLog(d)), demoLog(d).split("\n").pop());
+  }
+}
+
+// ── unknown: what the page does not know (1.0 §3, §5.5, §5.6) ───────────────
+{
+  const MARK = "Marker the page must not repeat";
+  const shown = (p, page) => (page === "verify.html" ? p.el("verdict").textContent + p.el("facts").innerHTML + p.el("checks").innerHTML : p.el("envBody").innerHTML + demoLog(p));
+  // One more member at every object of the control offer, read off the offer
+  // itself, so no object is forgotten.
+  const objects = [];
+  const visit = (v, path) => {
+    if (Array.isArray(v)) return v.forEach((item, i) => visit(item, [...path, i]));
+    if (v === null || typeof v !== "object") return;
+    objects.push(path);
+    for (const [k, member] of Object.entries(v)) visit(member, [...path, k]);
+  };
+  visit(offerFor("2027-01-27", "2027-01-29", 6), []);
+  check("unknown: the control offer has objects to add a member to", objects.length >= 8, `found ${objects.length}`);
+  for (const path of objects) {
+    const where = path.length ? path.join(".") : "(the offer)";
+    const change = (o) => (path.reduce((v, k) => v[k], o).later_member = MARK);
+    const v = await runVerify({ change });
+    const d = await runDemo({ change });
+    if (where === "request") {
+      check("unknown, in request: verify.html is not green, and says the shape is why", !verifySaysGreenAnywhere(v) && /does not have the VRP §5 shape/.test(v.el("verdict").textContent), v.el("verdict").textContent);
+      check("unknown, in request: demo.html is not green, and says the shape is why", !demoSaysGreenAnywhere(d) && /does not have the VRP §5 shape/.test(demoLog(d)), demoLog(d).split("\n").pop());
+    } else {
+      check(`unknown, in ${where}: verify.html still shows the offer as safe to quote`, verifyGreen(v), v.el("verdict").textContent);
+      check(`unknown, in ${where}: demo.html still shows the offer as verified`, demoGreen(d), demoLog(d).split("\n").pop());
+      const name = [...path, "later_member"].join(".");
+      check(`unknown, in ${where}: verify.html says that it did not check ${name}`, v.el("checks").innerHTML.includes("Not checked: 1 member this page does not know") && v.el("checks").innerHTML.includes(name + ". Ignored"), v.el("checks").innerHTML.slice(-400));
+      check(`unknown, in ${where}: verify.html repeats the value nowhere outside the decoded payload`, !shown(v, "verify.html").includes(MARK));
+    }
+    check(`unknown, in ${where}: demo.html repeats neither the name nor the value`, !shown(d, "demo.html").includes(MARK) && (where === "request" || !shown(d, "demo.html").includes("later_member")));
+  }
+  const plain = await runVerify({});
+  check("unknown: an offer without such a member has no such row", !plain.el("checks").innerHTML.includes("Not checked"));
+  const many = await runVerify({ change: (o) => { for (let i = 0; i < 7; i += 1) o.price["m" + i] = 1; o.price["<img src=x onerror=1>" + "y".repeat(80)] = 1; } });
+  check("unknown: many members are counted, five are named, and a name is text and is cut", verifyGreen(many) && /Not checked: 8 members this page does not know/.test(many.el("checks").innerHTML) && /and 3 more\. Ignored/.test(many.el("checks").innerHTML), many.el("checks").innerHTML.slice(-500));
+  const markup = await runVerify({ change: (o) => { o.price["<img src=x onerror=1>" + "y".repeat(80)] = 1; } });
+  check("unknown: a member name is shown as text, cut at 60 characters", markup.el("checks").innerHTML.includes("price.&lt;img src=x onerror=1&gt;") && markup.el("checks").innerHTML.includes("y…") && !markup.el("checks").innerHTML.includes("<img"), markup.el("checks").innerHTML.slice(-500));
+  // The page's list is the reference function's list.
+  const { unrecognizedMembers: ofPage } = load("verify.html").context;
+  const strange = offerFor("2027-01-27", "2027-01-29", 6);
+  strange.access = { wheelchair: true };
+  strange.price.breakdown = [{ date: "2027-01-27", nightly_rate: 60000, weather: "sunny" }];
+  strange.property.bedrooms = 3;
+  const want = unrecognizedMembers(OFFER_SCHEMA, { offer: strange }).map((name) => name.replace(/^offer\./, ""));
+  same("unknown: verify.html finds the members the reference function finds", JSON.stringify(ofPage(OFFER_SCHEMA, "#/$defs/offerPayload", strange)), JSON.stringify(want));
+  same("unknown: and those are three", want.length, 3);
+
+  // The unsigned envelope, the reserved second signature, keys of other types,
+  // the key address.
+  const other = (kid) => ({ kty: "AKP", kid, alg: "ML-DSA-65", pub: "cGxhY2Vob2xkZXI" });
+  const moved = { ...DISCOVERY, protocol_version: "1.0", jwks_url: "https://" + HOST + "/vrp/keys" };
+  for (const [name, options, green] of [
+    ["a member in the envelope", { changeEnvelope: (e) => (e.trace = MARK) }, true],
+    ["additional_signatures (reserved)", { changeEnvelope: (e) => (e.additional_signatures = [{ alg: "ML-DSA-65", value: MARK }]) }, true],
+    ["a changed offer whose additional_signatures repeats the genuine signature", { changeEnvelope: (e) => { e.additional_signatures = [{ jws: e.signature.jws }]; const [h, , s] = e.signature.jws.split("."); e.offer.price.agent_total = 1; e.signature.jws = h + "." + Buffer.from(JSON.stringify(e.offer)).toString("base64url") + "." + s; } }, false],
+    ["a key of another type beside the signing key", { keys: [node.pub, other("later-key")] }, true],
+    ["a key of another type first, with the same kid", { keys: [other(node.kid), node.pub] }, true],
+    ["only a key of another type, with the offer's kid", { keys: [other(node.kid)] }, false],
+    ["the keys at another path of the node", { discovery: moved }, true],
+    ["the keys on another domain", { discovery: { ...moved, jwks_url: "https://keys.example/vrp/keys" } }, false],
+  ]) {
+    const v = await runVerify(options);
+    const d = await runDemo(options);
+    if (green) {
+      check(`unknown, ${name}: verify.html shows the offer as safe to quote`, verifyGreen(v), v.el("verdict").textContent);
+      check(`unknown, ${name}: demo.html shows the offer as verified`, demoGreen(d), demoLog(d).split("\n").pop());
+    } else {
+      check(`unknown, ${name}: verify.html shows nothing green and no link`, !verifySaysGreenAnywhere(v), v.el("verdict").textContent);
+      check(`unknown, ${name}: demo.html shows nothing verified and no link`, !demoSaysGreenAnywhere(d), d.el("envBody").innerHTML);
+    }
+    check(`unknown, ${name}: neither page repeats the unknown value`, !shown(v, "verify.html").includes(MARK) && !shown(d, "demo.html").includes(MARK));
+    const askedFor = (options.discovery ?? DISCOVERY).jwks_url;
+    const asked = [v, d].map((p) => p.state.fetched.filter((u) => /jwks|keys/.test(u)));
+    const wanted = askedFor.startsWith("https://" + HOST + "/") ? [askedFor] : [];
+    check(`unknown, ${name}: both pages fetch the keys where the document says, and nowhere else`, asked.every((list) => JSON.stringify(list) === JSON.stringify(wanted)), JSON.stringify(asked));
   }
 }
 

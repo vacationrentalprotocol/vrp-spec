@@ -326,7 +326,7 @@ const DOWN = "far-away-host.invalid";
 
 // The test node. It holds the key (the public conformance test key), its own
 // discovery document and its own offers. `node.mode` is how it misbehaves.
-const node = { mode: "good", requests: [], times: [], clock: null };
+const node = { mode: "good", requests: [], methods: [], times: [], clock: null };
 const iso = (ms) => new Date(ms).toISOString().replace(".000Z", "Z");
 function nodeOffer(params) {
   const offer = {
@@ -343,7 +343,14 @@ function nodeOffer(params) {
   if (m === "other_domain_in_offer") offer.canonical_domain = "someone-else.example";
   if (m === "booking_elsewhere") offer.booking = { direct_booking_url: "https://marketplace.example/book?offer_id=1" };
   if (m === "not_available") offer.availability = { available: false, source: "official_host_domain" };
-  const jws = signOffer(offer, { kid: m === "unknown_kid" ? "a-kid-that-is-not-in-the-jwks" : KID });
+  // 1.0 §2, §3 (ADR 0013 D2, D4): the second version string and the second algorithm name.
+  if (m === "declares_1_0_and_signs_ed25519" || m === "offer_declares_1_0") offer.protocol_version = "1.0";
+  if (m === "offer_declares_0_2") offer.protocol_version = "0.2";
+  // 1.0 §5.5 (ADR 0013 D11): a member 1.0 does not define, and one in `request`.
+  if (m === "offer_with_an_unknown_member") offer.price = { ...offer.price, tax_total: 13221 };
+  if (m === "offer_with_an_unknown_member_in_request") offer.request = { ...offer.request, pets: 1 };
+  const alg = m === "declares_1_0_and_signs_ed25519" ? "Ed25519" : m === "header_alg_es256" ? "ES256" : "EdDSA";
+  const jws = signOffer(offer, { kid: m === "unknown_kid" ? "a-kid-that-is-not-in-the-jwks" : KID, alg });
   let returned = offer;
   let signature = jws;
   // The unsigned copy shows what was asked for; what is signed says something else.
@@ -358,11 +365,13 @@ function nodeOffer(params) {
     signature = `${h}.${Buffer.from(JSON.stringify(other)).toString("base64url")}.${s}`;
     returned = other;
   }
-  return { kind: "signed_verified_stay_offer", protocol_version: "0.1", offer: returned, signature: { format: "jws_compact", alg: "EdDSA", kid: KID, jws: signature } };
+  const reserved = m === "offer_with_additional_signatures" ? { additional_signatures: [{ alg: "ML-DSA-65", value: "placeholder" }] } : {};
+  return { ...reserved, kind: "signed_verified_stay_offer", protocol_version: m === "declares_1_0_and_signs_ed25519" ? "1.0" : "0.1", offer: returned, signature: { format: "jws_compact", alg: alg === "Ed25519" ? alg : "EdDSA", kid: KID, jws: signature } };
 }
 const nodeServer = http.createServer((req, res) => {
   const url = new URL(req.url, `https://${D}`);
   node.requests.push(url.pathname);
+  node.methods.push(req.method);
   node.times.push(Date.now());
   const m = node.mode;
   // A second name in the test network: it serves the first node's discovery document as its own.
@@ -378,13 +387,17 @@ const nodeServer = http.createServer((req, res) => {
     if (m === "discovery_other_endpoint") document.verified_stay_offer_endpoint = `https://${D}/api/v2/verified-stay-offer`;
     if (m === "discovery_jwks_elsewhere") document.jwks_url = "https://keys.example/.well-known/jwks.json";
     if (m === "discovery_not_schema_valid") delete document.jwks_url;
+    if (m === "declares_1_0_and_signs_ed25519" || m === "discovery_declares_1_0") document.protocol_version = "1.0";
+    if (m === "discovery_declares_0_2") document.protocol_version = "0.2";
     return sendJson(res, 200, document);
   }
   if (url.pathname === "/.well-known/jwks.json") {
     if (m === "jwks_503") return sendJson(res, 503, { error: "unavailable" });
     if (m === "jwks_with_a_byte_order_mark") return sendJson(res, 200, `\ufeff${JSON.stringify(jwks())}`);
     if (m === "jwks_with_300000_entries") return sendJson(res, 200, `{"keys":[${new Array(300000).fill(0).join(",")}]}`);
+    if (m === "declares_1_0_and_signs_ed25519") return sendJson(res, 200, { keys: [{ ...jwks().keys[0], alg: "Ed25519" }] });
     if (m === "jwks_not_schema_valid") return sendJson(res, 200, { keys: [{ kty: "OKP", crv: "Ed25519", kid: KID }] });
+    if (m === "jwks_with_a_key_of_another_type") return sendJson(res, 200, { keys: [{ kty: "AKP", kid: KID, alg: "ML-DSA-65", pub: "cGxhY2Vob2xkZXI" }, jwks().keys[0]] });
     if (m === "jwks_other_key") return sendJson(res, 200, { keys: [{ ...jwks().keys[0], x: "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo" }] });
     return sendJson(res, 200, jwks());
   }
@@ -490,6 +503,7 @@ async function askIndexAndVerify(query, options = {}) {
   const answered = await fetch(`http://127.0.0.1:${indexPort}/`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(query) });
   const response = await answered.json();
   node.requests = [];
+  node.methods = [];
   const result = await verifyStayIntent({ query, response }, { fetchImpl: testFetch, now: NOW, lists: LISTS, pauseMs: 0, timeoutMs: 400, ...options });
   return { ...result, response };
 }
@@ -502,6 +516,16 @@ console.log("\nIntegration: a test index, a test node and the verifier");
   const cases = [
     ["an honest index and a node that signs for the stay asked for", "honest", "good", "PASS", ""],
     ["the node redirects to its own www. name", "honest", "offer_redirects_to_www", "PASS", ""],
+    ["the node declares 1.0 everywhere and names its algorithm Ed25519 (1.0 §2, §3)", "honest", "declares_1_0_and_signs_ed25519", "PASS", ""],
+    ["the node's discovery document declares 1.0, its offer 0.1", "honest", "discovery_declares_1_0", "PASS", ""],
+    ["the node's discovery document declares 0.1, its offer 1.0", "honest", "offer_declares_1_0", "PASS", ""],
+    ["the node's discovery document declares 0.2", "honest", "discovery_declares_0_2", "FAIL", "discovery-v1.0.schema.json"],
+    ["the node's offer declares 0.2", "honest", "offer_declares_0_2", "FAIL", "verified-stay-offer-v1.0.schema.json"],
+    ["the JWS header names another algorithm than the envelope beside it", "honest", "header_alg_es256", "FAIL", "unexpected_alg"],
+    ["the signed offer carries a member 1.0 does not define: ignored (1.0 §5.5)", "honest", "offer_with_an_unknown_member", "PASS", ""],
+    ["the same in `request`, which says what the offer answers (1.0 §5.5)", "honest", "offer_with_an_unknown_member_in_request", "FAIL", "unexpected additional property pets"],
+    ["the envelope carries the reserved additional_signatures: ignored (1.0 §5.6)", "honest", "offer_with_additional_signatures", "PASS", ""],
+    ["the JWKS also holds a key of another type, with the same kid: ignored (1.0 §3)", "honest", "jwks_with_a_key_of_another_type", "PASS", ""],
     ["the node signs that the stay is not available (found is not bookable)", "honest", "not_available", "PASS", ""],
     ["the index answers in another format", "old_format", "good", "FAIL", "stayintent-response-v0.1.schema.json"],
     ["the index adds a price", "adds_price", "good", "FAIL", "§4.1"],
@@ -510,7 +534,7 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     ["the node's discovery document names another domain", "honest", "discovery_other_domain", "FAIL", "discovery_domain_mismatch"],
     ["the node's discovery document declares another offer endpoint", "honest", "discovery_other_endpoint", "FAIL", "differ(s) from the node's discovery document"],
     ["the node's discovery document puts its keys on another domain", "honest", "discovery_jwks_elsewhere", "FAIL", "differ(s) from the node's discovery document"],
-    ["the node's discovery document is not schema-valid", "honest", "discovery_not_schema_valid", "FAIL", "discovery-v0.1.schema.json"],
+    ["the node's discovery document is not schema-valid", "honest", "discovery_not_schema_valid", "FAIL", "discovery-v1.0.schema.json"],
     ["the node answers 404 for its discovery document: no document to judge (§9)", "honest", "discovery_404", "INCOMPLETE", "HTTP 404"],
     ["the offer is for other dates and guests", "honest", "other_stay", "FAIL", "request_mismatch"],
     ["the offer has expired", "honest", "expired", "FAIL", "expired"],
@@ -525,16 +549,16 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     ["the offer endpoint answers 404", "honest", "offer_404", "INCOMPLETE", "HTTP 404"],
     ["the offer endpoint answers 403 (a blocked fetch, §9)", "honest", "offer_403", "INCOMPLETE", "HTTP 403"],
     ["the offer endpoint answers 400", "honest", "offer_400", "INCOMPLETE", "HTTP 400"],
-    ["the offer endpoint answers an error with status 200, for a stay that has not passed anywhere", "honest", "offer_error_with_200", "FAIL", "verified-stay-offer-v0.1.schema.json"],
+    ["the offer endpoint answers an error with status 200, for a stay that has not passed anywhere", "honest", "offer_error_with_200", "FAIL", "verified-stay-offer-v1.0.schema.json"],
     ["the index adds a query string to the discovery pointer", "discovery_pointer_with_a_query", "good", "FAIL", "discovery differ(s) from the node's discovery document"],
     ["the node's JWKS starts with a byte order mark (RFC 8259 §8.1)", "honest", "jwks_with_a_byte_order_mark", "PASS", ""],
     ["the node's JWKS has 300000 entries (a limit of this verifier, and no error of it)", "honest", "jwks_with_300000_entries", "INCOMPLETE", "more than 20000 values"],
     ["the offer endpoint answers something that is not JSON", "honest", "offer_not_json", "FAIL", "not JSON"],
-    ["the offer endpoint answers JSON that is not an offer envelope", "honest", "offer_not_schema_valid", "FAIL", "verified-stay-offer-v0.1.schema.json"],
+    ["the offer endpoint answers JSON that is not an offer envelope", "honest", "offer_not_schema_valid", "FAIL", "verified-stay-offer-v1.0.schema.json"],
     ["the offer endpoint answers JSON nested 100000 levels deep (a limit of this verifier, and no error of it)", "honest", "offer_nested_deep", "INCOMPLETE", "nested deeper than 64 levels"],
     ["the node redirects with a relative Location on its own domain", "honest", "offer_redirects_relative", "PASS", ""],
     ["the index points at a discovery document elsewhere on the node", "discovery_pointer_elsewhere_on_the_node", "good", "FAIL", "discovery differ(s) from the node's discovery document"],
-    ["the node's JWKS is not schema-valid", "honest", "jwks_not_schema_valid", "FAIL", "jwks-v0.1.schema.json"],
+    ["the node's JWKS is not schema-valid", "honest", "jwks_not_schema_valid", "FAIL", "jwks-v1.0.schema.json"],
     ["the offer endpoint answers more than 1 MB (a limit of this verifier)", "honest", "offer_too_large", "INCOMPLETE", "larger than 1 MB"],
     ["the offer endpoint redirects ten times (a limit of this verifier)", "honest", "offer_redirects_ten_times", "INCOMPLETE", "more than 3 redirects"],
     ["the offer endpoint redirects to http: not followed, unknown (§2)", "honest", "offer_redirects_to_http", "INCOMPLETE", "redirects off the node"],
@@ -576,6 +600,7 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     JSON.stringify(node.requests) === JSON.stringify(["/.well-known/vacation-rental.json", "/.well-known/jwks.json", "/api/verified-stay-offer"]),
     JSON.stringify(node.requests),
   );
+  check("the node was asked with GET, the method 1.0 §4 names for the offer", node.methods.length === 3 && node.methods.every((method) => method === "GET"), JSON.stringify(node.methods));
   node.mode = "not_available";
   const unavailable = await askIndexAndVerify(QUERY);
   check("a signed 'not available' is reported as not bookable, never as bookable", unavailable.verdict === "PASS" && unavailable.nodes[0].available === false);

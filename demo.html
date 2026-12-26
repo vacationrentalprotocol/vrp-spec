@@ -325,8 +325,8 @@
         }
         const [h, p, s] = parts;
         const header = jsonFromB64url(h);
-        if (header.alg !== "EdDSA") {
-          throw new Error("Unexpected alg '" + header.alg + "'. VRP signs with EdDSA (Ed25519).");
+        if (header.alg !== "Ed25519" && header.alg !== "EdDSA") {
+          throw new Error("Unexpected alg '" + header.alg + "'. VRP signs over Ed25519; the header names it Ed25519 (RFC 9864) or EdDSA (RFC 8037), VRP §3.");
         }
         // RFC 7515 §4.1.11: every name in crit is an extension the verifier
         // must understand and support. This page supports none, so a header
@@ -341,19 +341,21 @@
           throw new Error("The JWS header carries no kid, so no key of the host can be selected (VRP §3.1).");
         }
         const keys = (jwks && Array.isArray(jwks.keys) && jwks.keys) || [];
-        const key = keys.find((k) => k && k.kid === header.kid);
+        // §3: a key of another type in the set is ignored (RFC 7517 §5), and it
+        // may carry the same kid (RFC 7517 §4.5).
+        const named = keys.filter((k) => k && k.kid === header.kid);
+        const key = named.find((k) => k.kty === "OKP" && k.crv === "Ed25519") || named[0];
         if (!key) {
           throw new Error("The host JWKS holds no key with kid '" + header.kid + "', so the offer is unverifiable (VRP §3.1).");
         }
         if (key.kty !== "OKP" || key.crv !== "Ed25519") {
           throw new Error("The host's key is not Ed25519/OKP.");
         }
-        // §3 and the JWKS schema: a VRP signing key names its own alg, EdDSA,
-        // compared as written. A key labelled with another algorithm, or with
-        // none, is not a VRP signing key and is never tried, even when its kid
-        // matches.
-        if (key.alg !== "EdDSA") {
-          throw new Error("The host's key with kid '" + header.kid + "' is labelled alg " + JSON.stringify(key.alg) + ". A VRP signing key names its alg EdDSA (VRP §3), so the offer is unverifiable.");
+        // §3: a VRP signing key names its own alg, Ed25519 or EdDSA, compared
+        // as written. A key labelled with another algorithm, or with none, is
+        // not a VRP signing key and is never tried, even when its kid matches.
+        if (key.alg !== "Ed25519" && key.alg !== "EdDSA") {
+          throw new Error("The host's key with kid '" + header.kid + "' is labelled alg " + JSON.stringify(key.alg) + ". A VRP signing key names its alg Ed25519 (RFC 9864) or EdDSA (RFC 8037), VRP §3, so the offer is unverifiable.");
         }
         let cryptoKey;
         try {
@@ -409,7 +411,7 @@
       const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?$(?!\n)/;
       const MAX_LIFETIME_MS = 900 * 1000; // §5
       const CLOCK_SKEW_MS = 60 * 1000; // §6
-      const OFFER_SCHEMA_URL = "/schemas/verified-stay-offer-v0.1.schema.json";
+      const OFFER_SCHEMA_URL = "/schemas/verified-stay-offer-v1.0.schema.json";
       let offerSchemaPromise = null;
       function loadOfferSchema() {
         if (!offerSchemaPromise) {
@@ -535,7 +537,7 @@
       function discoveryProblems(doc) {
         const d = doc && typeof doc === "object" ? doc : {};
         const out = [];
-        if (d.protocol !== "vacation-rental-protocol" || d.protocol_version !== "0.1") out.push("the discovery document does not declare vacation-rental-protocol 0.1");
+        if (d.protocol !== "vacation-rental-protocol" || (d.protocol_version !== "1.0" && d.protocol_version !== "0.1")) out.push("the discovery document does not declare vacation-rental-protocol 1.0 or 0.1");
         if (d.canonical_domain !== HOST) out.push("the discovery document names another domain");
         if (!isNodeUrl(d.jwks_url, HOST)) out.push("jwks_url is not a node URL");
         if (!isNodeUrl(d.verified_stay_offer_endpoint, HOST)) out.push("the offer endpoint is not a node URL");
@@ -554,7 +556,7 @@
         const now = Date.now();
         const missing = REQUIRED_FIELDS.filter((k) => !(k in p));
         const faults = offerShapeFaults(schema, p);
-        if (p.kind !== "verified_stay_offer" || p.protocol_version !== "0.1" || missing.length || faults.length) {
+        if (p.kind !== "verified_stay_offer" || (p.protocol_version !== "1.0" && p.protocol_version !== "0.1") || missing.length || faults.length) {
           out.push("the offer does not have the VRP §5 shape" + (faults.length ? " (" + faults.slice(0, 5).join("; ") + (faults.length > 5 ? "; and " + (faults.length - 5) + " more" : "") + ")" : ""));
         }
         if (returned === undefined) out.push("the response carries no returned offer");
@@ -614,7 +616,7 @@
           const disc = await nodeGet(origin + "/.well-known/vacation-rental.json");
           const discFaults = discoveryProblems(disc.body);
           if (discFaults.length) throw new DemoStop("Not a VRP node: " + discFaults.join("; ") + " (VRP §2, §7).");
-          logLine('GET /.well-known/vacation-rental.json → <span class="ok">' + esc(disc.status) + '</span>  ·  VRP 0.1, its own domain, its own key and offer URLs');
+          logLine('GET /.well-known/vacation-rental.json → <span class="ok">' + esc(disc.status) + '</span>  ·  VRP ' + esc(disc.body.protocol_version) + ', its own domain, its own key and offer URLs');
           setStep("discover", "done");
           await sleep(550);
 

@@ -142,11 +142,12 @@ export function verifyCompactJws(compactJws, jwksDoc) {
   // RFC 7515 §4.1.11 (see critProblem above): checked before any key is used.
   if (critProblem(header) !== null) return { valid: false, reason: "unsupported_crit", header };
 
-  const jwk = (jwksDoc.keys || []).find((k) => k.kid === header.kid);
-  if (!jwk) return { valid: false, reason: "kid_not_in_jwks" };
-  if (jwk.crv !== "Ed25519" || jwk.kty !== "OKP") {
-    return { valid: false, reason: "unsupported_key" };
-  }
+  // §3: a key of another type in the set is ignored, not a reason to refuse the
+  // set (RFC 7517 §5), and it may carry the same `kid` (RFC 7517 §4.5).
+  const named = (Array.isArray(jwksDoc.keys) ? jwksDoc.keys : []).filter((k) => k && k.kid === header.kid);
+  if (named.length === 0) return { valid: false, reason: "kid_not_in_jwks" };
+  const jwk = named.find((k) => k.kty === "OKP" && k.crv === "Ed25519");
+  if (!jwk) return { valid: false, reason: "unsupported_key" };
 
   let key;
   try {

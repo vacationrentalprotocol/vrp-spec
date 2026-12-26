@@ -415,7 +415,8 @@ for (const [schemaPath, examplePath] of coreExampleSchemas) {
 // 1.0 candidate schemas (ADR 0013 D2, ADR 0017). The four Core schemas exist in
 // a 1.0 edition; nothing above reads them, so everything they promise is
 // checked here: what they accept, what they refuse, that every v0.1 document
-// still validates, and that the two editions differ in nothing else.
+// still validates, and that the two editions differ in what the text lists
+// (spec/v1.0.md §10) and in nothing else.
 // ---------------------------------------------------------------------------
 const CORE_EDITIONS = [
   ["discovery", "examples/discovery.v0.1.json"],
@@ -445,6 +446,41 @@ function withoutEditionDifferences(node, key = "") {
   return out;
 }
 
+// What 1.0 changes in the structure of a schema, as edits of the v0.1 edition
+// (ADR 0013 D11–D13). The 1.0 edition has to be exactly the result: one closed
+// object more, one rule less, and this check fails.
+const EDITION_EDITS = {
+  // D11: every object of the offer schema is open, except the stay asked for.
+  // D12: the envelope names the reserved second signature.
+  "verified-stay-offer": (schema) => {
+    const request = schema.$defs.offerPayload.properties.request;
+    const open = (node) => {
+      if (Array.isArray(node)) return node.forEach(open);
+      if (!node || typeof node !== "object") return;
+      if (node.additionalProperties === false && node !== request) delete node.additionalProperties;
+      Object.values(node).forEach(open);
+    };
+    open(schema);
+    schema.properties.additional_signatures = { type: "array", items: { type: "object" } };
+  },
+  // D12: the rules for a key are those of v0.1 for every Ed25519 key; a key of
+  // another type only has to name its type (RFC 7517 §4.1).
+  jwks: (schema) => {
+    const { type, ...signingKey } = schema.properties.keys.items;
+    schema.properties.keys.items = {
+      type,
+      required: ["kty"],
+      properties: { kty: { type: "string" } },
+      if: { required: ["kty", "crv"], properties: { kty: { const: "OKP" }, crv: { const: "Ed25519" } } },
+      then: signingKey,
+    };
+  },
+  // D13: any https URL; that it is a node URL is a runtime rule (§2).
+  discovery: (schema) => {
+    schema.properties.jwks_url.pattern = "^https://\\S+$";
+  },
+};
+
 for (const [name, examplePath] of CORE_EDITIONS) {
   const v01 = edition(name, "0.1");
   const v10 = edition(name, "1.0");
@@ -457,9 +493,11 @@ for (const [name, examplePath] of CORE_EDITIONS) {
   if (!/ 1\.0$/.test(v10.title || "")) {
     failures.push(`schemas/${name}-v1.0.schema.json: title must end in "1.0", got ${JSON.stringify(v10.title)}`);
   }
-  if (!deepEqual(withoutEditionDifferences(v01), withoutEditionDifferences(v10))) {
+  const edited = structuredClone(v01);
+  EDITION_EDITS[name]?.(edited);
+  if (!deepEqual(withoutEditionDifferences(edited), withoutEditionDifferences(v10))) {
     failures.push(
-      `schemas/${name}-v1.0.schema.json: differs from the v0.1 edition in more than $id, title, descriptions, protocol_version and alg (ADR 0013 D2)`,
+      `schemas/${name}-v1.0.schema.json: differs from the v0.1 edition in something else than $id, title, descriptions, protocol_version, alg and the edits ADR 0013 D11–D13 name`,
     );
   }
   // v0.1 compatibility: a v0.1 document is a 1.0 document.

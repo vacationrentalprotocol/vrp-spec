@@ -1,6 +1,6 @@
 # ADR 0006: Node Page Identification — Every VRP Node Names VRP Where People and Models Read
 
-**Status:** Proposed · becomes Accepted with [ADR 0013](0013-vrp-1-0.md) when that record is accepted
+**Status:** Proposed · becomes Accepted with [ADR 0013](0013-vrp-1-0.md) when that record is accepted, except the announcement in decision 2 that (a) and (b) become MUST in the next MAJOR version, which ADR 0013 D3 does not carry out
 **Date:** 2026-10-17
 
 **Related:** ADR 0002 (no-gatekeeper trust and interop), ADR 0005 (the standard

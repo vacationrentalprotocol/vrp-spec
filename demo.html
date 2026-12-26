@@ -341,7 +341,10 @@
           throw new Error("The JWS header carries no kid, so no key of the host can be selected (VRP §3.1).");
         }
         const keys = (jwks && Array.isArray(jwks.keys) && jwks.keys) || [];
-        const key = keys.find((k) => k && k.kid === header.kid);
+        // §3: a key of another type in the set is ignored (RFC 7517 §5), and it
+        // may carry the same kid (RFC 7517 §4.5).
+        const named = keys.filter((k) => k && k.kid === header.kid);
+        const key = named.find((k) => k.kty === "OKP" && k.crv === "Ed25519") || named[0];
         if (!key) {
           throw new Error("The host JWKS holds no key with kid '" + header.kid + "', so the offer is unverifiable (VRP §3.1).");
         }

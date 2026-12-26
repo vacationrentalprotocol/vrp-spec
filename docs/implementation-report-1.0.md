@@ -126,7 +126,7 @@ about the next MAJOR), §3.1:226 (restates :202). §2:92 is MAY.
 
 ## Requirements 1.0 adds or changes
 
-[spec/v1.0.md](../spec/v1.0.md) carries 62 lines with MUST where
+[spec/v1.0.md](../spec/v1.0.md) carries 67 lines with MUST where
 [spec/v0.1.md](../spec/v0.1.md) carries 55. The requirements below are the ones
 that are new or changed; every other rule is a v0.1 rule and has its row above.
 Each is reported separately: the implementation, its organization, the exact
@@ -152,8 +152,11 @@ discovery document, the JWKS and one signed offer
 | --- | --- | --- | --- | --- |
 | Measured (UTC) | 10:26:10–10:26:17 | 10:26:20–10:26:26 | 10:26:29–10:26:34 | |
 | §2: `protocol_version` MUST be `1.0` or `0.1` | ✔ declares `"0.1"` | ✔ declares `"0.1"` | ✔ declares `"0.1"` | two |
-| §2.1 (a): the head MUST contain `<link rel="protocol" href="https://vacationrentalprotocol.com/">` | ✔ present | ✔ present | ✔ present | two |
-| §2.1 (b): the body MUST contain a visible `rel="protocol"` link to `/verify?host=…` whose text contains `VRP` | ✔ «VRP-verifierad» | ✔ «VRP verified» | ✔ «Verified VRP vacation rental» | two |
+
+§2.1 (a) and (b), the `rel="protocol"` tag in the head and the visible link,
+were in this table while the candidate made them MUST. They are SHOULD in 1.0
+(ADR 0013 D3, changed 2026-12-26). All three nodes had both in the same run:
+«VRP-verifierad», «VRP verified» and «Verified VRP vacation rental».
 
 What no node does, and 1.0 does not require: no node declares `"1.0"` (the
 discovery document, the offer envelope and the signed payload all say `"0.1"`
@@ -260,6 +263,30 @@ Organizations with a shipped implementation: none. **Evidence outstanding.**
 That V1, V2 and V5 accept vector 08 is not evidence of support for `"1.0"`:
 each accepts `"0.2"` in the same way.
 
+**§3, §5.5, §5.6: what a verifier does with what it does not know** (added
+2026-12-26, ADR 0013 D11–D13). Vectors:
+[`extensibility/vectors.v1.0.json`](../examples/conformance/extensibility/),
+ten offers and seven key sets, run 2026-12-26 11:54–11:56 UTC over the two
+published libraries and the signature function of V1, each with the vector's own
+keys and clock.
+
+| Requirement | V1 7.1.9 (`ec6f054`) | V2 0.3.2 (`4dad214`) | V3, V4 | V5 (`bc959ba`) | Organizations with `✔` |
+| --- | --- | --- | --- | --- | --- |
+| §5.5: ignores a member it does not know, in the envelope and the signed payload (four vectors) | ✔ | ✔ | ✔ | ✔ | two |
+| §5.6: ignores `additional_signatures`, and never lets it replace the signature (two vectors) | ✔ | ✔ | ✔ | ✔ | two |
+| §3: ignores keys of other types under a `kid` of their own (two vectors) | ✔ | ✔ | ✔ | ✔ | two |
+| §3: finds the signing key when a key of another type with the same `kid` stands first (one vector) | ✔ | ✗ `unsupported_key` | ✔ | ✗ `wrong_key` | one |
+| §5.5: an unknown member in `request` leaves the offer unknown (one vector) | ✗ the signature verifies; the rest of its code reads the named members only (`lib/vrp-offer-rules.ts:142–172`, read) | ✗ `verified` | ✔ | ✗ accepted | one (the standard's own) |
+| §3: fetches the keys from `jwks_url` | ✔ read, not run: `lib/vrp.ts:302–308`. A document without `jwks_url` is not refused: it falls back to the usual path | – (is handed the keys) | ✔ | – (is handed the keys) | one |
+
+For V3 and V4 the evidence is `npm run verify-extensibility`,
+`verify-web-pages` and `verify-stayintent-vectors`. Two of the refusals the
+vectors expect are of rules older than these: V1, V2 and V5 also accept an
+offer that declares `"1.1"`, because none of them reads the version (above), and
+one with a value outside a closed list, because none of them reads the schema.
+
+**Evidence outstanding** for the three rows with fewer than two organizations.
+
 **Conformance reports of these runs** (one run, one engine, one corpus;
 [format](conformance-report.md)), each bound to the corpus digest and the
 engine's commit:
@@ -295,8 +322,7 @@ is kept unchanged: it binds to the five-vector corpus at its own commit.
   §3.1:165 (rotation never exercised; C not read) and §5.3:448 (one product
   publishes a schedule). Both are marked **at risk** in ADR 0013 D5, and they
   are the only two parts so marked. The node requirements 1.0 adds or changes
-  (§2 version, §2.1 (a) and (b), §4 `GET`) are met by all three nodes, two
-  organizations.
+  (§2 version, §4 `GET`) are met by all three nodes, two organizations.
 - **Verifier side:** the reference verifier (V1) and the independent verifier
   (V5) together cover: §1, §3.1 `kid`, §5.1 reference id and unknown parameters,
   §5.1 stale, §6 `valid_until`, §8, Well-Known §3. Every other verifier rule has
@@ -306,7 +332,13 @@ is kept unchanged: it binds to the five-vector corpus at its own commit.
   until a second implements them. The gap is one implementation away: V5
   adding §2 (host-owned domain, fetched domain), §5.1 (booking URL), §6
   (`generated_at`), §7 and §9.
-- **Verifier requirements 1.0 adds: evidence outstanding.** No shipped
+- **What a verifier does not know (§3, §5.5, §5.6, added 2026-12-26).** That it
+  is ignored is met by two organizations, V1 and V2 being one and V5 the other.
+  Three details are not: an unknown member in `request` leaves the offer
+  unknown; a key of another type with the same `kid` does not hide the signing
+  key; the keys are fetched from `jwks_url`.
+- **Verifier requirements 1.0 adds on versions and algorithm names: evidence
+  outstanding.** No shipped
   verifier implements any of the three (a discovery document declaring `"1.0"`;
   the name `Ed25519`; an unknown or absent version in the signed offer). Only
   the standard's own script (V3) and page (V4) do. What ADR 0013 D6 asks for

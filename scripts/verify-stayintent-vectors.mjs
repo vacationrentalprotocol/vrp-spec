@@ -346,6 +346,9 @@ function nodeOffer(params) {
   // 1.0 §2, §3 (ADR 0013 D2, D4): the second version string and the second algorithm name.
   if (m === "declares_1_0_and_signs_ed25519" || m === "offer_declares_1_0") offer.protocol_version = "1.0";
   if (m === "offer_declares_0_2") offer.protocol_version = "0.2";
+  // 1.0 §5.5 (ADR 0013 D11): a member 1.0 does not define, and one in `request`.
+  if (m === "offer_with_an_unknown_member") offer.price = { ...offer.price, tax_total: 13221 };
+  if (m === "offer_with_an_unknown_member_in_request") offer.request = { ...offer.request, pets: 1 };
   const alg = m === "declares_1_0_and_signs_ed25519" ? "Ed25519" : m === "header_alg_es256" ? "ES256" : "EdDSA";
   const jws = signOffer(offer, { kid: m === "unknown_kid" ? "a-kid-that-is-not-in-the-jwks" : KID, alg });
   let returned = offer;
@@ -362,7 +365,8 @@ function nodeOffer(params) {
     signature = `${h}.${Buffer.from(JSON.stringify(other)).toString("base64url")}.${s}`;
     returned = other;
   }
-  return { kind: "signed_verified_stay_offer", protocol_version: m === "declares_1_0_and_signs_ed25519" ? "1.0" : "0.1", offer: returned, signature: { format: "jws_compact", alg: alg === "Ed25519" ? alg : "EdDSA", kid: KID, jws: signature } };
+  const reserved = m === "offer_with_additional_signatures" ? { additional_signatures: [{ alg: "ML-DSA-65", value: "placeholder" }] } : {};
+  return { ...reserved, kind: "signed_verified_stay_offer", protocol_version: m === "declares_1_0_and_signs_ed25519" ? "1.0" : "0.1", offer: returned, signature: { format: "jws_compact", alg: alg === "Ed25519" ? alg : "EdDSA", kid: KID, jws: signature } };
 }
 const nodeServer = http.createServer((req, res) => {
   const url = new URL(req.url, `https://${D}`);
@@ -393,6 +397,7 @@ const nodeServer = http.createServer((req, res) => {
     if (m === "jwks_with_300000_entries") return sendJson(res, 200, `{"keys":[${new Array(300000).fill(0).join(",")}]}`);
     if (m === "declares_1_0_and_signs_ed25519") return sendJson(res, 200, { keys: [{ ...jwks().keys[0], alg: "Ed25519" }] });
     if (m === "jwks_not_schema_valid") return sendJson(res, 200, { keys: [{ kty: "OKP", crv: "Ed25519", kid: KID }] });
+    if (m === "jwks_with_a_key_of_another_type") return sendJson(res, 200, { keys: [{ kty: "AKP", kid: KID, alg: "ML-DSA-65", pub: "cGxhY2Vob2xkZXI" }, jwks().keys[0]] });
     if (m === "jwks_other_key") return sendJson(res, 200, { keys: [{ ...jwks().keys[0], x: "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo" }] });
     return sendJson(res, 200, jwks());
   }
@@ -517,6 +522,10 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     ["the node's discovery document declares 0.2", "honest", "discovery_declares_0_2", "FAIL", "discovery-v1.0.schema.json"],
     ["the node's offer declares 0.2", "honest", "offer_declares_0_2", "FAIL", "verified-stay-offer-v1.0.schema.json"],
     ["the JWS header names another algorithm than the envelope beside it", "honest", "header_alg_es256", "FAIL", "unexpected_alg"],
+    ["the signed offer carries a member 1.0 does not define: ignored (1.0 §5.5)", "honest", "offer_with_an_unknown_member", "PASS", ""],
+    ["the same in `request`, which says what the offer answers (1.0 §5.5)", "honest", "offer_with_an_unknown_member_in_request", "FAIL", "unexpected additional property pets"],
+    ["the envelope carries the reserved additional_signatures: ignored (1.0 §5.6)", "honest", "offer_with_additional_signatures", "PASS", ""],
+    ["the JWKS also holds a key of another type, with the same kid: ignored (1.0 §3)", "honest", "jwks_with_a_key_of_another_type", "PASS", ""],
     ["the node signs that the stay is not available (found is not bookable)", "honest", "not_available", "PASS", ""],
     ["the index answers in another format", "old_format", "good", "FAIL", "stayintent-response-v0.1.schema.json"],
     ["the index adds a price", "adds_price", "good", "FAIL", "§4.1"],

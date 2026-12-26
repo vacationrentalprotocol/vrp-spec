@@ -332,7 +332,7 @@
         <div id="checks" class="checks"></div>
         <div id="facts" class="facts" style="display: none"></div>
         <details class="raw">
-          <summary>Show decoded offer payload (what was signed)</summary>
+          <summary>Show decoded offer payload (what was signed, with any member this page does not know)</summary>
           <pre id="raw"></pre>
         </details>
       </section>
@@ -414,7 +414,10 @@
           throw new Error("The JWS header carries no kid, so no key of the host can be selected (VRP §3.1).");
         }
         const keys = (jwks && Array.isArray(jwks.keys) && jwks.keys) || [];
-        const key = keys.find((k) => k && k.kid === header.kid);
+        // §3: a key of another type in the set is ignored (RFC 7517 §5), and it
+        // may carry the same kid (RFC 7517 §4.5).
+        const named = keys.filter((k) => k && k.kid === header.kid);
+        const key = named.find((k) => k.kty === "OKP" && k.crv === "Ed25519") || named[0];
         if (!key) {
           throw new Error("The host JWKS holds no key with kid '" + header.kid + "', so the offer is unverifiable (VRP §3.1).");
         }
@@ -696,6 +699,28 @@
         if (schema === null || schema === undefined) return ["the offer schema could not be fetched from this site, so the offer's shape is unknown"];
         return schemaFaults(schema, "#/$defs/offerPayload", payload);
       }
+      // §5.5: the members of a signed payload that the schema does not name, by
+      // path, at any depth. They are ignored: they decide nothing on this page,
+      // and the page never shows them as verified.
+      function unrecognizedMembers(root, pointer, value) {
+        const found = [];
+        const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+        const resolve = (ref) => ref.slice(2).split("/").reduce((at, part) => (isObject(at) ? at[part] : undefined), root);
+        const walk = (schema, v, path, depth) => {
+          if (!isObject(schema) || depth > 40) return;
+          if (typeof schema.$ref === "string" && schema.$ref.startsWith("#/")) walk(resolve(schema.$ref), v, path, depth + 1);
+          if (isObject(v) && isObject(schema.properties)) {
+            for (const k of Object.keys(v)) {
+              const at = path === "" ? k : path + "." + k;
+              if (Object.prototype.hasOwnProperty.call(schema.properties, k)) walk(schema.properties[k], v[k], at, depth + 1);
+              else found.push(at);
+            }
+          }
+          if (Array.isArray(v) && isObject(schema.items)) v.forEach((item, i) => walk(schema.items, item, path + "[" + i + "]", depth + 1));
+        };
+        walk(resolve(pointer), value, "", 0);
+        return found;
+      }
       // A signed amount as a person reads it. With minor_unit true the amount
       // counts the currency's minor unit (ISO 4217: two digits for EUR and SEK,
       // none for JPY, three for KWD), which the browser's own currency data
@@ -870,6 +895,18 @@
             )
           );
           if (!shape) unknown.push("the offer does not have the VRP §5 shape");
+          const strange = shape ? unrecognizedMembers(ctx.schema, "#/$defs/offerPayload", payload) : [];
+          if (strange.length) {
+            const short = (name) => (name.length > 60 ? name.slice(0, 60) + "…" : name);
+            rows.push(
+              checkRow(
+                "warn",
+                "Not checked: " + strange.length + (strange.length === 1 ? " member" : " members") + " this page does not know",
+                strange.slice(0, 5).map(short).join(", ") + (strange.length > 5 ? " and " + (strange.length - 5) + " more" : "") +
+                  ". Ignored: nothing here is said about what they mean, and they do not change the result (VRP §5.5)."
+              )
+            );
+          }
 
           if (ctx.envelopeOffer === undefined) {
             rows.push(checkRow("warn", "The response carries no returned offer", "VRP §7 compares the returned offer with the signed payload; without one this is unknown."));

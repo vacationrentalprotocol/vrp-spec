@@ -15,6 +15,7 @@ import {
   signedAttestationBundle,
   signedOfferEnvelope,
 } from "./conformance.mjs";
+import { buildExtensibilityVectors } from "./extensibility-vectors.mjs";
 import { buildHostDomainVectors } from "./host-domain-vectors.mjs";
 import { buildOfferRulesVectors } from "./offer-rules-vectors.mjs";
 import { buildTlogVectors } from "./tlog-vectors.mjs";
@@ -63,4 +64,11 @@ for (const { file, vector } of buildOfferVersionAlgVectors()) {
 writeJson(
   "examples/conformance/discovery-version/vectors.v1.0.json",
   buildDiscoveryVersionVectors(loadPayload("examples/discovery.v0.1.json")),
+);
+
+// 1.0 candidate (spec/v1.0.md §3, §5.5, §5.6; ADR 0013 D11–D13): what a verifier
+// does with members, keys and addresses it does not know.
+writeJson(
+  "examples/conformance/extensibility/vectors.v1.0.json",
+  buildExtensibilityVectors(loadPayload("examples/discovery.v0.1.json")),
 );

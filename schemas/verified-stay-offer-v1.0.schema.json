@@ -2,9 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vacationrentalprotocol.com/schemas/verified-stay-offer-v1.0.schema.json",
   "title": "VRP Signed Verified Stay Offer 1.0",
-  "description": "Structural schema for a host-domain signed verified stay offer envelope. It validates payload shape; cryptographic JWS verification is covered by separate conformance vectors. 2026-06-22: reconciled with the reference-node runtime — the rich fields a real node emits (price breakdown, calendar freshness, host's-own alternatives, verification pointer, etc.) are now described here as OPTIONAL, so the schema matches the offer agents actually consume. No previously-required field changed; this is additive. The non-conformant runtime field `confidence` is intentionally NOT added (it is removed at the source — bookability is expressed by agent_permission.may_quote_as_official_direct_offer + availability; signature trust is the verifier's three-state result, not an offer-asserted value).",
+  "description": "Structural schema for a host-domain signed verified stay offer envelope. It validates payload shape; cryptographic JWS verification is covered by separate conformance vectors. 2026-06-22: reconciled with the reference-node runtime — the rich fields a real node emits (price breakdown, calendar freshness, host's-own alternatives, verification pointer, etc.) are now described here as OPTIONAL, so the schema matches the offer agents actually consume. No previously-required field changed; this is additive. The non-conformant runtime field `confidence` is intentionally NOT added (it is removed at the source — bookability is expressed by agent_permission.may_quote_as_official_direct_offer + availability; signature trust is the verifier's three-state result, not an offer-asserted value). A member this schema does not name is allowed and has no meaning in VRP 1.0: a verifier ignores it and never presents it as verified (spec/v1.0.md §5.5).",
   "type": "object",
-  "additionalProperties": false,
   "required": [
     "kind",
     "protocol_version",
@@ -24,10 +23,14 @@
     "signature": {
       "$ref": "#/$defs/signatureEnvelope"
     },
+    "additional_signatures": {
+      "type": "array",
+      "items": { "type": "object" },
+      "description": "RESERVED. The place for further signatures over the same signed payload, each made with another algorithm, for the day the Ed25519 signature has to be replaced. Its shape is NOT defined in VRP 1.0: a node SHOULD omit it, and a verifier ignores it and MUST NOT treat it as evidence for or against the offer. See spec/v1.0.md §5.6."
+    },
     "verification": {
       "type": "object",
       "description": "Optional, envelope-level. Convenience pointer for an agent to resolve the host-domain JWKS and record when it verified. Not part of the signed offer.",
-      "additionalProperties": false,
       "required": [
         "jwks_url"
       ],
@@ -42,7 +45,6 @@
         "null"
       ],
       "description": "Optional, envelope-level. When the requested window is not bookable, the node MAY surface its OWN nearest open windows so an agent never dead-ends. Never a comparison to another property.",
-      "additionalProperties": false,
       "properties": {
         "note": { "type": "string" },
         "shorten_to": { "$ref": "#/$defs/altWindow" },
@@ -52,13 +54,11 @@
     "receipt": {
       "type": "object",
       "description": "Optional, envelope-level VRP receipt: a verifiable booking record carrying independently signed attestations (offer + transport layers), each checkable against the host's own domain. Provenance only — never approval, a score, or a condition for the stay to be real.",
-      "additionalProperties": false,
       "required": [ "vrp_receipt_version", "subject", "issuer", "attestations" ],
       "properties": {
         "vrp_receipt_version": { "type": "string" },
         "subject": {
           "type": "object",
-          "additionalProperties": false,
           "properties": {
             "property_id": { "type": "string" },
             "canonical_domain": { "type": "string" },
@@ -70,7 +70,6 @@
         },
         "issuer": {
           "type": "object",
-          "additionalProperties": false,
           "properties": {
             "node_id": { "type": "string" },
             "jwks_url": { "type": "string" }
@@ -80,7 +79,6 @@
           "type": "array",
           "items": {
             "type": "object",
-            "additionalProperties": false,
             "required": [ "layer", "signature" ],
             "properties": {
               "layer": { "type": "string" },
@@ -119,7 +117,6 @@
         "object",
         "null"
       ],
-      "additionalProperties": false,
       "properties": {
         "check_in": { "$ref": "#/$defs/date" },
         "check_out": { "$ref": "#/$defs/date" },
@@ -128,7 +125,6 @@
     },
     "offerPayload": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "kind",
         "protocol_version",
@@ -170,6 +166,7 @@
         },
         "request": {
           "type": "object",
+          "description": "The stay the offer is for, as it was asked for. The one closed object of this schema: a member a verifier does not know means that the offer answers another question than the one it asked. See spec/v1.0.md §5.5.",
           "additionalProperties": false,
           "required": [
             "check_in",
@@ -225,7 +222,6 @@
         },
         "availability": {
           "type": "object",
-          "additionalProperties": false,
           "required": [
             "available",
             "source"
@@ -246,7 +242,6 @@
             "calendar_freshness": {
               "type": "object",
               "description": "Optional. Freshness of the node's calendar imports at quote time, so an agent can judge how recently availability was synced.",
-              "additionalProperties": false,
               "properties": {
                 "checked_at": { "$ref": "#/$defs/dateTime" },
                 "max_age_minutes": { "type": "integer", "minimum": 0 },
@@ -264,7 +259,6 @@
         "capacity": {
           "type": "object",
           "description": "Optional. Requested vs maximum guest capacity for the offer.",
-          "additionalProperties": false,
           "properties": {
             "requested_guests": { "type": "integer", "minimum": 1 },
             "max_guests": { "type": [ "integer", "null" ], "minimum": 0 },
@@ -273,7 +267,6 @@
         },
         "price": {
           "type": "object",
-          "additionalProperties": false,
           "required": [
             "currency",
             "public_total",
@@ -334,7 +327,6 @@
               "description": "Optional. Per-night price breakdown for the quoted stay.",
               "items": {
                 "type": "object",
-                "additionalProperties": false,
                 "properties": {
                   "date": { "$ref": "#/$defs/date" },
                   "day_of_week": { "type": "string" },
@@ -351,7 +343,6 @@
               "description": "Optional. Neutral, signed line items that turn the rack breakdown into the quoted total (e.g. a week/two-week package rate). amount MAY be negative — a package rate lowers the rack subtotal. Never a discount/savings/OTA-comparison label.",
               "items": {
                 "type": "object",
-                "additionalProperties": false,
                 "required": [ "code", "label", "amount", "scope" ],
                 "properties": {
                   "code": { "type": "string" },
@@ -364,7 +355,6 @@
             "reconciliation": {
               "type": [ "object", "null" ],
               "description": "Optional, machine-checkable: Σ breakdown.nightly_rate + Σ adjustments.amount === total. null when the offer is not priced (not bookable). Lets a verifier re-check the offer math.",
-              "additionalProperties": false,
               "properties": {
                 "nightly_subtotal": { "type": "integer" },
                 "adjustments_total": { "type": "integer" },
@@ -377,7 +367,6 @@
         "booking": {
           "type": "object",
           "description": "Direct booking facts for the offer. See spec/v1.0.md §5.1. The booking URL host MUST be on the offer's canonical_domain and the URL SHOULD encode the quoted stay via checkIn/checkOut/guests query parameters; those runtime rules are not expressible structurally here.",
-          "additionalProperties": false,
           "required": [
             "direct_booking_url"
           ],
@@ -398,14 +387,13 @@
             "payment_options": {
               "type": "array",
               "items": { "type": "object" },
-              "description": "RESERVED / experimental — a name placeholder for a future OPTIONAL agent-native payment-rail binding (e.g. x402). Its shape, settlement, refund handling, and reconciliation are intentionally NOT defined in VRP 1.0 and MAY change. Fiat via direct_booking_url is the only defined payment path in v0.1: a node SHOULD omit this field and rely on direct_booking_url, and an agent MUST NOT treat its presence as a defined, honorable payment path. Two invariants will hold whenever the binding is defined: the payee is the host's own (never an intermediary, OTA, or HemmaBo), and rails MUST NOT gate discovery, verification, or offer retrieval. See spec/v1.0.md §5.2."
+              "description": "RESERVED / experimental — a name placeholder for a future OPTIONAL agent-native payment-rail binding (e.g. x402). Its shape, settlement, refund handling, and reconciliation are intentionally NOT defined in VRP 1.0 and MAY change. Fiat via direct_booking_url is the only defined payment path in VRP 1.0: a node SHOULD omit this field and rely on direct_booking_url, and an agent MUST NOT treat its presence as a defined, honorable payment path. Two invariants will hold whenever the binding is defined: the payee is the host's own (never an intermediary, OTA, or HemmaBo), and rails MUST NOT gate discovery, verification, or offer retrieval. See spec/v1.0.md §5.2."
             }
           }
         },
         "rules": {
           "type": "object",
           "description": "Optional. Stay rules surfaced with the offer.",
-          "additionalProperties": false,
           "properties": {
             "pets": { "type": [ "string", "null" ] },
             "pets_label": { "type": [ "string", "null" ] },
@@ -421,7 +409,6 @@
               "description": "Optional. The node's cancellation refund terms as a computable schedule, signed inside the offer. Each row: the guest receives refund_percent of the paid total when cancelling at least hours_before_checkin whole hours before the check-in moment. Evaluation is a pure predicate: sort rows by hours_before_checkin descending, compute floor((check-in moment − cancellation time) / 1 hour), and the FIRST row whose threshold is ≤ that value applies; no matching row (including cancellation after the check-in moment) means 0 %. Flooring makes fractional boundaries resolve in the node's favour and MUST NOT be re-derived with other rounding. An EMPTY array means no refund at any point; an ABSENT or null field means the node has not published computable terms (unknown — an agent MUST NOT invent a refund promise). Nodes MUST relay these rows verbatim to guests, never re-labelled into named tiers. See spec/v1.0.md §5.3.",
               "items": {
                 "type": "object",
-                "additionalProperties": false,
                 "required": [ "hours_before_checkin", "refund_percent" ],
                 "properties": {
                   "hours_before_checkin": {
@@ -443,11 +430,9 @@
         "terms": {
           "type": "object",
           "description": "Optional. The host's explicit yes/no terms, signed inside the offer (class 'verifiable', vrp-spec §5.4). Lifts policy nos (pets/smoking), included/not-included services, from class 'attested' so a booking that binds this JWS proves them — both the host's nos (cats not allowed, guest cleans) and the guest's yeses (breakfast included). STRICT tri-state: a key appears in exactly one list when host-attested; an unknown (no ledger row) appears in NO list — absence is never a signed no. See ADR 2026-07-24 villkorssymmetrin.",
-          "additionalProperties": false,
           "properties": {
             "policy_claims": {
               "type": "object",
-              "additionalProperties": false,
               "description": "The host's explicit yes/no policy answers (pets/smoking claim keys only). affirmed = allowed, negated = not allowed. A key absent from both is UNKNOWN.",
               "properties": {
                 "affirmed": { "type": "array", "items": { "type": "string" } },
@@ -468,7 +453,6 @@
         },
         "agent_permission": {
           "type": "object",
-          "additionalProperties": false,
           "required": [
             "may_quote_as_official_direct_offer",
             "must_not_claim_ota_comparison_without_signed_ota_price"
@@ -493,7 +477,6 @@
         "source_authority": {
           "type": "object",
           "description": "Optional. Host-verified direct-source identity, signed inside the offer so an agent can verify (not just read) that the node is the official direct source at 0% commission — a claim a reselling marketplace cannot sign.",
-          "additionalProperties": false,
           "properties": {
             "model": { "const": "host_verified_direct_source" },
             "is_official_source_for_property": { "type": "boolean" },
@@ -507,7 +490,6 @@
     },
     "signatureEnvelope": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
         "format",
         "alg",

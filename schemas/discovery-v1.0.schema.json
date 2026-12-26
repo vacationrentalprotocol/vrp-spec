@@ -28,7 +28,8 @@
     },
     "jwks_url": {
       "type": "string",
-      "pattern": "^https://\\S+/.well-known/jwks\\.json$"
+      "description": "Where the node publishes its public keys. A verifier fetches the key set from this URL; no path is fixed. It is a node URL, which is a runtime rule. See spec/v1.0.md §2, §3.",
+      "pattern": "^https://\\S+$"
     },
     "verified_stay_offer_endpoint": {
       "type": "string",

@@ -18,6 +18,9 @@
 //              schema itself (scripts/lib/schema-mutations.mjs): neither page
 //              may show a schema-invalid offer as safe to quote (Core §9), and
 //              both still show a valid one, with or without optional members.
+//   unknown  — members, keys and a key address the page does not know (1.0 §3,
+//              §5.5, §5.6): ignored, never an error, never shown as verified;
+//              the one exception is `request`.
 //   price    — a signed amount as a person reads it, minor units respected.
 //   lifetime — a result stands for its request and only until valid_until.
 //   receipts — verify-receipt.html: the node key's alg label, the log key's,
@@ -36,6 +39,7 @@ import vm from "node:vm";
 import { verifyReceipt } from "../lib/vrp-receipt.mjs";
 import { schemaMutations } from "./lib/schema-mutations.mjs";
 import { offerRequest } from "./verify-offer-request.mjs";
+import { unrecognizedMembers } from "./verify-extensibility.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = (page) => readFileSync(join(repoRoot, page), "utf8");
@@ -243,7 +247,7 @@ const DISCOVERY = {
 };
 // The node as a function of the URL. `change` edits the payload before it is
 // signed; `changeEnvelope` edits the response after; `hold` delays the offer.
-function nodeAnswers({ change, changeEnvelope, key = node.pub, header, discovery = DISCOVERY, hold, schema = OFFER_SCHEMA_TEXT } = {}) {
+function nodeAnswers({ change, changeEnvelope, key = node.pub, keys = [key], header, discovery = DISCOVERY, hold, schema = OFFER_SCHEMA_TEXT } = {}) {
   return async (url) => {
     // The page asks the site it came from for the offer schema.
     if (url === OFFER_SCHEMA_PATH) return schema === null ? { status: 404, body: "{}" } : { status: 200, body: schema };
@@ -251,7 +255,8 @@ function nodeAnswers({ change, changeEnvelope, key = node.pub, header, discovery
     if (url.includes("gtlds.json")) return { status: 200, body: { gTLDs: [] } };
     if (url.endsWith("/.well-known/agent-traversal.json")) return { status: 200, body: { node: HOST } };
     if (url.endsWith("/.well-known/vacation-rental.json")) return { status: 200, body: discovery };
-    if (url.endsWith("/.well-known/jwks.json")) return { status: 200, body: { keys: [key] } };
+    // The keys stand where the discovery document says, and nowhere else (1.0 §3).
+    if (url === discovery.jwks_url) return { status: 200, body: { keys } };
     if (url.includes("/api/verified-stay-offer")) {
       if (hold) await hold;
       const q = new URL(url).searchParams;
@@ -478,6 +483,85 @@ for (const [page, p] of [["verify.html", await runVerify({})], ["demo.html", awa
     const d = await runDemo({ change });
     check(`schema, review case ${name}: verify.html is not green, and says the shape is why`, !verifySaysGreenAnywhere(v) && /does not have the VRP §5 shape/.test(v.el("verdict").textContent), v.el("verdict").textContent);
     check(`schema, review case ${name}: demo.html is not green, and says the shape is why`, !demoSaysGreenAnywhere(d) && /does not have the VRP §5 shape/.test(demoLog(d)), demoLog(d).split("\n").pop());
+  }
+}
+
+// ── unknown: what the page does not know (1.0 §3, §5.5, §5.6) ───────────────
+{
+  const MARK = "Marker the page must not repeat";
+  const shown = (p, page) => (page === "verify.html" ? p.el("verdict").textContent + p.el("facts").innerHTML + p.el("checks").innerHTML : p.el("envBody").innerHTML + demoLog(p));
+  // One more member at every object of the control offer, read off the offer
+  // itself, so no object is forgotten.
+  const objects = [];
+  const visit = (v, path) => {
+    if (Array.isArray(v)) return v.forEach((item, i) => visit(item, [...path, i]));
+    if (v === null || typeof v !== "object") return;
+    objects.push(path);
+    for (const [k, member] of Object.entries(v)) visit(member, [...path, k]);
+  };
+  visit(offerFor("2027-01-27", "2027-01-29", 6), []);
+  check("unknown: the control offer has objects to add a member to", objects.length >= 8, `found ${objects.length}`);
+  for (const path of objects) {
+    const where = path.length ? path.join(".") : "(the offer)";
+    const change = (o) => (path.reduce((v, k) => v[k], o).later_member = MARK);
+    const v = await runVerify({ change });
+    const d = await runDemo({ change });
+    if (where === "request") {
+      check("unknown, in request: verify.html is not green, and says the shape is why", !verifySaysGreenAnywhere(v) && /does not have the VRP §5 shape/.test(v.el("verdict").textContent), v.el("verdict").textContent);
+      check("unknown, in request: demo.html is not green, and says the shape is why", !demoSaysGreenAnywhere(d) && /does not have the VRP §5 shape/.test(demoLog(d)), demoLog(d).split("\n").pop());
+    } else {
+      check(`unknown, in ${where}: verify.html still shows the offer as safe to quote`, verifyGreen(v), v.el("verdict").textContent);
+      check(`unknown, in ${where}: demo.html still shows the offer as verified`, demoGreen(d), demoLog(d).split("\n").pop());
+      const name = [...path, "later_member"].join(".");
+      check(`unknown, in ${where}: verify.html says that it did not check ${name}`, v.el("checks").innerHTML.includes("Not checked: 1 member this page does not know") && v.el("checks").innerHTML.includes(name + ". Ignored"), v.el("checks").innerHTML.slice(-400));
+      check(`unknown, in ${where}: verify.html repeats the value nowhere outside the decoded payload`, !shown(v, "verify.html").includes(MARK));
+    }
+    check(`unknown, in ${where}: demo.html repeats neither the name nor the value`, !shown(d, "demo.html").includes(MARK) && (where === "request" || !shown(d, "demo.html").includes("later_member")));
+  }
+  const plain = await runVerify({});
+  check("unknown: an offer without such a member has no such row", !plain.el("checks").innerHTML.includes("Not checked"));
+  const many = await runVerify({ change: (o) => { for (let i = 0; i < 7; i += 1) o.price["m" + i] = 1; o.price["<img src=x onerror=1>" + "y".repeat(80)] = 1; } });
+  check("unknown: many members are counted, five are named, and a name is text and is cut", verifyGreen(many) && /Not checked: 8 members this page does not know/.test(many.el("checks").innerHTML) && /and 3 more\. Ignored/.test(many.el("checks").innerHTML), many.el("checks").innerHTML.slice(-500));
+  const markup = await runVerify({ change: (o) => { o.price["<img src=x onerror=1>" + "y".repeat(80)] = 1; } });
+  check("unknown: a member name is shown as text, cut at 60 characters", markup.el("checks").innerHTML.includes("price.&lt;img src=x onerror=1&gt;") && markup.el("checks").innerHTML.includes("y…") && !markup.el("checks").innerHTML.includes("<img"), markup.el("checks").innerHTML.slice(-500));
+  // The page's list is the reference function's list.
+  const { unrecognizedMembers: ofPage } = load("verify.html").context;
+  const strange = offerFor("2027-01-27", "2027-01-29", 6);
+  strange.access = { wheelchair: true };
+  strange.price.breakdown = [{ date: "2027-01-27", nightly_rate: 60000, weather: "sunny" }];
+  strange.property.bedrooms = 3;
+  const want = unrecognizedMembers(OFFER_SCHEMA, { offer: strange }).map((name) => name.replace(/^offer\./, ""));
+  same("unknown: verify.html finds the members the reference function finds", JSON.stringify(ofPage(OFFER_SCHEMA, "#/$defs/offerPayload", strange)), JSON.stringify(want));
+  same("unknown: and those are three", want.length, 3);
+
+  // The unsigned envelope, the reserved second signature, keys of other types,
+  // the key address.
+  const other = (kid) => ({ kty: "AKP", kid, alg: "ML-DSA-65", pub: "cGxhY2Vob2xkZXI" });
+  const moved = { ...DISCOVERY, protocol_version: "1.0", jwks_url: "https://" + HOST + "/vrp/keys" };
+  for (const [name, options, green] of [
+    ["a member in the envelope", { changeEnvelope: (e) => (e.trace = MARK) }, true],
+    ["additional_signatures (reserved)", { changeEnvelope: (e) => (e.additional_signatures = [{ alg: "ML-DSA-65", value: MARK }]) }, true],
+    ["a changed offer whose additional_signatures repeats the genuine signature", { changeEnvelope: (e) => { e.additional_signatures = [{ jws: e.signature.jws }]; const [h, , s] = e.signature.jws.split("."); e.offer.price.agent_total = 1; e.signature.jws = h + "." + Buffer.from(JSON.stringify(e.offer)).toString("base64url") + "." + s; } }, false],
+    ["a key of another type beside the signing key", { keys: [node.pub, other("later-key")] }, true],
+    ["a key of another type first, with the same kid", { keys: [other(node.kid), node.pub] }, true],
+    ["only a key of another type, with the offer's kid", { keys: [other(node.kid)] }, false],
+    ["the keys at another path of the node", { discovery: moved }, true],
+    ["the keys on another domain", { discovery: { ...moved, jwks_url: "https://keys.example/vrp/keys" } }, false],
+  ]) {
+    const v = await runVerify(options);
+    const d = await runDemo(options);
+    if (green) {
+      check(`unknown, ${name}: verify.html shows the offer as safe to quote`, verifyGreen(v), v.el("verdict").textContent);
+      check(`unknown, ${name}: demo.html shows the offer as verified`, demoGreen(d), demoLog(d).split("\n").pop());
+    } else {
+      check(`unknown, ${name}: verify.html shows nothing green and no link`, !verifySaysGreenAnywhere(v), v.el("verdict").textContent);
+      check(`unknown, ${name}: demo.html shows nothing verified and no link`, !demoSaysGreenAnywhere(d), d.el("envBody").innerHTML);
+    }
+    check(`unknown, ${name}: neither page repeats the unknown value`, !shown(v, "verify.html").includes(MARK) && !shown(d, "demo.html").includes(MARK));
+    const askedFor = (options.discovery ?? DISCOVERY).jwks_url;
+    const asked = [v, d].map((p) => p.state.fetched.filter((u) => /jwks|keys/.test(u)));
+    const wanted = askedFor.startsWith("https://" + HOST + "/") ? [askedFor] : [];
+    check(`unknown, ${name}: both pages fetch the keys where the document says, and nowhere else`, asked.every((list) => JSON.stringify(list) === JSON.stringify(wanted)), JSON.stringify(asked));
   }
 }
 

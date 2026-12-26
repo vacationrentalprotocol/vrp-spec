@@ -109,6 +109,14 @@ component, no request body. Two requests and seven answers of a node, each
 meeting the rule, not meeting it, or unknown (`npm test`,
 `verify-offer-request`). `spec/v0.1.md` names no method.
 
+## Extensibility vectors (1.0 candidate)
+
+[`extensibility/`](./extensibility) exercises
+[`../../spec/v1.0.md`](../../spec/v1.0.md) §3, §5.5 and §5.6
+([ADR 0013](../../docs/adr/0013-vrp-1-0.md) D11–D13): what a verifier does with
+members, keys and a key address it does not know. See its README. Run with
+`npm run verify-extensibility`.
+
 ## ⚠️ The key is a throwaway test key — DO NOT USE
 
 The signing key is **not** a real host key. It is deterministically derived from

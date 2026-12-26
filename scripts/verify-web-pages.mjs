@@ -35,6 +35,7 @@ import { webcrypto, createHash } from "node:crypto";
 import vm from "node:vm";
 import { verifyReceipt } from "../lib/vrp-receipt.mjs";
 import { schemaMutations } from "./lib/schema-mutations.mjs";
+import { offerRequest } from "./verify-offer-request.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const html = (page) => readFileSync(join(repoRoot, page), "utf8");
@@ -410,6 +411,16 @@ for (const [name, options, safe] of OFFERS) {
   check("demo.html, no window comes back available: nothing is called available or bookable", !demoSaysGreenAnywhere(none) && !/found an available window/.test(demoLog(none)) && /None of the five windows/.test(demoLog(none)), demoLog(none));
   const ok = await runDemo({});
   check("demo.html, a good run: the log shows the statuses received", (demoLog(ok).match(/→ <span class="ok">200<\/span>/g) ?? []).length === 4 && /found an available window/.test(demoLog(ok)), demoLog(ok));
+}
+
+// ── the request: GET, the stay in the query component, no body (1.0 §4) ─────
+for (const [page, p] of [["verify.html", await runVerify({})], ["demo.html", await runDemo({})]]) {
+  const asked = p.state.requests.filter((r) => r.url.startsWith(DISCOVERY.verified_stay_offer_endpoint));
+  same(`request ${page}: one request to the offer endpoint`, asked.length, 1);
+  const q = new URL(asked[0]?.url ?? "https://none.invalid/").searchParams;
+  const stay = { check_in: q.get("check_in"), check_out: q.get("check_out"), guests: q.get("guests") };
+  same(`request ${page}: it is the request 1.0 §4 describes`, JSON.stringify(asked[0]), JSON.stringify((({ url, method, body }) => ({ url, method, body }))(offerRequest(DISCOVERY.verified_stay_offer_endpoint, stay))));
+  check(`request ${page}: every request the page makes is a GET without a body`, p.state.requests.every((r) => r.method === "GET" && r.body === null));
 }
 
 // ── schema: the matrix comes from the schema, not from what a page reads ────

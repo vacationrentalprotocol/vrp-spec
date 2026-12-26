@@ -591,6 +591,7 @@ console.log("\nIntegration: a test index, a test node and the verifier");
     JSON.stringify(node.requests) === JSON.stringify(["/.well-known/vacation-rental.json", "/.well-known/jwks.json", "/api/verified-stay-offer"]),
     JSON.stringify(node.requests),
   );
+  check("the node was asked with GET, the method 1.0 §4 names for the offer", node.methods.length === 3 && node.methods.every((method) => method === "GET"), JSON.stringify(node.methods));
   node.mode = "not_available";
   const unavailable = await askIndexAndVerify(QUERY);
   check("a signed 'not available' is reported as not bookable, never as bookable", unavailable.verdict === "PASS" && unavailable.nodes[0].available === false);

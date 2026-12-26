@@ -6,6 +6,9 @@ privacy-minimized portable attestations.
 Canonical site: https://vacationrentalprotocol.com/
 Repository: https://github.com/vacationrentalprotocol/vrp-spec
 Current draft: v0.1
+Changelog (every change to the protocol text, with its date; corrections are marked): https://vacationrentalprotocol.com/changelog
+Cite as: Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com
+Citation file (CFF): https://github.com/vacationrentalprotocol/vrp-spec/blob/main/CITATION.cff
 The vacation-rental.json well-known URI suffix is registered in the IANA Well-Known URIs registry (provisional, 2026-08-19): https://www.iana.org/assignments/well-known-uris/
 Vacation Rental Protocol is a participant in the W3C Agent Conformance and Benchmarking Community Group (Rouiada Abbas): https://www.w3.org/community/agent-conformance/participants
 VRP offer verification was submitted to the IETF as an individual Internet-Draft (work in progress) by Rouiada Abbas: https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/

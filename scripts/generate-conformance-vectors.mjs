@@ -18,6 +18,7 @@ import {
 import { buildHostDomainVectors } from "./host-domain-vectors.mjs";
 import { buildOfferRulesVectors } from "./offer-rules-vectors.mjs";
 import { buildTlogVectors } from "./tlog-vectors.mjs";
+import { buildUcpBookingCases } from "./ucp-booking-cases.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -52,3 +53,6 @@ for (const v of tlog.consistency) writeJson(`examples/conformance/log/consistenc
 // binding to the fetched domain, booking-URL host.
 writeJson("examples/conformance/host-domain/vectors.v0.1.json", buildHostDomainVectors());
 writeJson("examples/conformance/offer-rules/vectors.v0.1.json", buildOfferRulesVectors());
+
+// Worked example, not a conformance vector (docs/interop/ucp-lodging-booking.md).
+writeJson("examples/ucp-lodging/cases.json", buildUcpBookingCases());

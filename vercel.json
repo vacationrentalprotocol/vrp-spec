@@ -248,6 +248,15 @@
       ]
     },
     {
+      "source": "/docs/interop/ucp-lodging-booking.md",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
       "source": "/docs/agent-guide.md",
       "headers": [
         {

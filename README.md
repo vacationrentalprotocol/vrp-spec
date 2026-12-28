@@ -169,6 +169,10 @@ notes live in [`docs/security/`](./docs/security/):
 
 "VRP" and "Vacation Rental Protocol" name this standard. Any implementation that passes the conformance vectors may call itself VRP — free, by self-declaration, with no approval step. See [GOVERNANCE.md §6.1](./GOVERNANCE.md#61-use-of-the-name); a node names the protocol on its own pages as set out in [spec/v0.1.md §2.1](./spec/v0.1.md#21-node-page-identification).
 
+## Sponsor
+
+[Sponsor VRP development](https://github.com/sponsors/HemmaBo-se). Sponsorship goes to Rouiada Abbas, author and lead maintainer. It is voluntary, and it gives no say over the specification and no approval of any implementation ([ADR 0004](./docs/adr/0004-public-interest-funding.md), §4).
+
 ## License
 
 VRP uses a dual-license boundary ([ADR 0007](./docs/adr/0007-receipt-envelope-v1.md) D7), so the standard is free to implement while the reference code carries an explicit patent grant:

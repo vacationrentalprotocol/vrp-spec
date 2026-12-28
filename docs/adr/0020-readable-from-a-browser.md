@@ -1,7 +1,7 @@
 # ADR 0020: The Three Responses Readable from a Browser
 
-**Status:** Proposed
-**Date:** 2026-11-27 (proposed)
+**Status:** Accepted
+**Date:** 2026-11-27 (proposed) · 2026-12-10 (accepted)
 
 ## Context
 
@@ -109,3 +109,28 @@ the header guidance that Core did not require. They now cite §4.
   same paragraph if this record is accepted before they are.
 - Neutrality: the rule applies to every node alike, the reference
   implementation included (ADR 0002).
+
+## Addendum (2026-12-10, at acceptance)
+
+This record was merged before it was reviewed, and that was a mistake in the
+process. GOVERNANCE.md §4 asks for a review period of at least seven days and
+approval from two maintainers before a substantive change is merged. Pull
+request 214, which carried this record and the SHOULD in Core §4, was opened on
+2026-11-27 at 01:39 UTC and merged at 04:22 UTC the same night, with no review.
+
+The text has been on `main` since then. The review took place afterwards:
+
+- More than seven days have passed since the pull request was opened, and no
+  maintainer has objected.
+- @viljemd-hub, a maintainer and the operator of an independent signing node,
+  approved pull request 214 on 2026-12-10 at 17:42 UTC. The lead maintainer
+  opened it, so this makes two maintainers.
+
+On that basis the record is accepted. The decision and the text in Core §4 are
+unchanged.
+
+To keep it from happening again, pull request 215 (merged 2026-11-27) added a
+required check that keeps a substantive pull request red until the review period
+has passed and two maintainers have approved it.
+
+This addendum introduces no normative changes.

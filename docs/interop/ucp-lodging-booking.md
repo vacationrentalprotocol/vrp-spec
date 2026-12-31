@@ -63,7 +63,7 @@ when both sides support it.
 
 | Result | Meaning |
 | --- | --- |
-| `matches` | The session says what the host's domain signed. |
+| `matches` | The compared fields agree. This result alone does not identify a room. |
 | `differs` | The session says something else, and the result names the field and both values. |
 | `no_comparison` | There is nothing usable to compare. No signed offer was kept, it has expired, its signature does not verify, or it comes from another domain; or the session is an error or canceled. |
 
@@ -88,14 +88,45 @@ From a clone of this repository, with Node.js and nothing to install:
 node scripts/verify-ucp-booking.mjs
 ```
 
-The comparison is one function, `compareSession` in
-[`scripts/verify-ucp-booking.mjs`](../../scripts/verify-ucp-booking.mjs).
+The script [`scripts/verify-ucp-booking.mjs`](../../scripts/verify-ucp-booking.mjs)
+runs the 16 cases with `compareSession`. It also checks the guest's choice as
+described below.
 
 Every session in the file, the changed ones included, is valid under UCP's booking
 schema at the commit named above. That is as expected: a schema checks the shape of a
 session, not what was shown before it.
 [`check_ucp_format.py`](../../examples/ucp-lodging/check_ucp_format.py) repeats that
 check against a copy of UCP that you download yourself.
+
+### When the guest chose a type of accommodation
+
+A guest chose the entire home. The session now says double room at the same
+property, for the same dates and total. The fields compared by `compareSession`
+can all agree. The signed offer in this example has no accommodation type.
+
+An agent that knows the choice can keep it with the verified offer **before**
+opening the session. The following values come from the example. The agent
+takes the identifiers from the original selection, independently of the response.
+
+```js
+const choice = {
+  offerJws: savedOfferJws,
+  propertyId: "example-property",
+  accommodationTypeId: "entire-home"
+}
+
+// After the booking response arrives, use the same input as compareSession.
+const result = compareSelectedAccommodation(input, choice)
+```
+
+The additional check requires the same offer, a shared property ID and one stay.
+It compares the saved type with `stays[0].accommodation_type.id` exactly. A
+switch to `double-room` gives `differs`. A missing choice or type, or a choice
+tied to another offer, gives `no_comparison`. In either case the agent should
+ask the guest to check the choice before continuing.
+
+A match includes the guest's saved type. It does not show which physical room
+the guest will get. Two double rooms can share a type.
 
 ## 5. What this does not show
 

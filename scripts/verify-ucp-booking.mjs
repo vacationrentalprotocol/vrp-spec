@@ -1,11 +1,11 @@
 // UCP lodging booking session against a VRP signed offer: a worked example.
 // Informative. See docs/interop/ucp-lodging-booking.md.
 //
-// compareSession() answers one question: does this booking session still say
-// what the host's domain signed? It says "matches", "differs" (and in what),
-// or "no_comparison" (there is no usable signed offer or booking session to compare, and why).
-// "differs" is a fact about two documents. It does not say who changed what:
-// the host may have signed a newer offer in the meantime.
+// compareSession() compares only the fields listed in the worked example.
+// A match covers the shared property id, dates, guests, currency, total and
+// handoff address for one stay. It says nothing about the accommodation type.
+// To check the type the guest chose, use compareSelectedAccommodation().
+// Neither comparison establishes which physical room will be assigned.
 //
 // No network and no dependency. The caller fetches the discovery document and
 // the JWKS from the host's domain and passes them in.
@@ -119,6 +119,37 @@ export function compareSession({ session, offerJws, fetchedDomain, discovery, jw
   return differences.length > 0 ? { result: "differs", differences } : { result: "matches" };
 }
 
+/**
+ * A separate local check for a guest who selected an accommodation type.
+ * The agent kept { offerJws, propertyId, accommodationTypeId } together when
+ * the guest chose. Supply this record independently of the booking response.
+ * The type is the guest's selection. The VRP offer does not sign it.
+ * This example still assumes the same property id on both sides.
+ */
+export function compareSelectedAccommodation(input, selection) {
+  const none = (reason) => ({ result: "no_comparison", reasons: [reason] });
+  const valid = (id) => typeof id === "string" && id.trim().length > 0;
+  if (![selection?.offerJws, selection?.propertyId, selection?.accommodationTypeId].every(valid)) {
+    return none("selection_unknown");
+  }
+  if (!input || typeof input !== "object") return none("no_session");
+  const { session, offerJws } = input;
+  const carried = session?.[FIELD]?.jws;
+  if ((offerJws ?? carried) !== selection.offerJws || (carried !== undefined && carried !== selection.offerJws)) {
+    return none("selection_offer_mismatch");
+  }
+  const checked = compareSession(input);
+  if (checked.result !== "matches") return checked;
+  if (session.property?.id !== selection.propertyId) return none("selection_property_mismatch");
+  if (!Array.isArray(session.stays) || session.stays.length !== 1) return none("stay_unclear");
+  const id = session.stays[0]?.accommodation_type?.id;
+  if (!valid(id)) return none("accommodation_type_unknown");
+  if (id !== selection.accommodationTypeId) {
+    return { result: "differs", differences: [{ field: "accommodation_type", selected: selection.accommodationTypeId, session: id }] };
+  }
+  return { result: "matches", scope: "example_fields_and_selected_accommodation_type" };
+}
+
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -154,9 +185,38 @@ if (isMain) {
     const got = compareSession({ session: c.session, offerJws: c.offer_jws, fetchedDomain: doc.fetched_domain, discovery: doc.discovery, jwks: doc.jwks, now, asked: doc.asked });
     check(`clock ${now}: no comparison`, got.reasons?.[0] === "clock_unreadable");
   }
+  // Additional local checks. The published sixteen cases remain unchanged.
+  const first = doc.cases.find((c) => c.name === "unchanged");
+  const input = { session: first.session, offerJws: first.offer_jws, fetchedDomain: doc.fetched_domain,
+    discovery: doc.discovery, jwks: doc.jwks, now: doc.now, asked: doc.asked };
+  const choice = { offerJws: first.offer_jws, propertyId: "example-property", accommodationTypeId: "entire-home" };
+  const compare = compareSelectedAccommodation;
+  check("selected entire home", compare(input, choice).result === "matches");
+  const changed = structuredClone(input);
+  changed.session.stays[0].accommodation_type = { id: "double-room", title: "Double room" };
+  const got = compare(changed, choice);
+  check("entire home to double room", got.result === "differs" &&
+    got.differences[0].selected === "entire-home" && got.differences[0].session === "double-room");
+  check("base result is limited to the shared fields", compareSession(changed).result === "matches");
+  changed.session.stays[0].accommodation_type = { id: "Entire-home", title: "Entire home" };
+  check("IDs are compared as written", compare(changed, choice).result === "differs");
+  delete changed.session.stays[0].accommodation_type.id;
+  check("title alone cannot identify the type", compare(changed, choice).result === "no_comparison");
+  check("missing choice", compare(input).result === "no_comparison");
+  check("another property", compare(input, { ...choice, propertyId: "other" }).result === "no_comparison");
+  const other = doc.cases.find((c) => c.name === "whole_currency_units");
+  check("same total on another offer", compare({ ...input, offerJws: other.offer_jws }, choice).result === "no_comparison");
+  const carried = doc.cases.find((c) => c.name === "offer_carried_in_the_session");
+  const forwarded = { ...input, session: carried.session, offerJws: undefined };
+  check("carried offer with independent selection", compare(forwarded, choice).result === "matches");
+  check("carried offer alone cannot prove selection", compare(forwarded).result === "no_comparison");
+  const inconsistent = structuredClone(forwarded);
+  inconsistent.session[FIELD].jws = other.offer_jws;
+  check("conflicting carried offer", compare({ ...inconsistent, offerJws: choice.offerJws }, choice).result === "no_comparison");
+  check("missing response", compare(undefined, choice).result === "no_comparison");
   if (failed > 0) {
     console.error(`\nUCP booking example failed: ${failed}`);
     process.exit(1);
   }
-  console.log(`\nUCP booking example OK (${doc.cases.length} cases).`);
+  console.log(`\nUCP booking example OK (${doc.cases.length} cases plus selection checks).`);
 }

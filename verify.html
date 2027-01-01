@@ -432,6 +432,13 @@
         if (header.alg !== "EdDSA") {
           throw new Error("Unexpected alg '" + header.alg + "'. VRP signs with EdDSA (Ed25519).");
         }
+        // RFC 7515 §4.1.11: every name in crit is an extension the verifier
+        // must understand and support. This page supports none, so a header
+        // that carries crit, well-formed or not, is refused before any key is
+        // tried. A header parameter that crit does not list is ignored.
+        if (Object.prototype.hasOwnProperty.call(header, "crit")) {
+          throw new Error("The JWS header marks " + JSON.stringify(header.crit) + " as critical (crit). This verifier supports no critical extension, so the offer is unverifiable (RFC 7515 §4.1.11).");
+        }
         // §3.1: the key is the one whose kid the JWS header names, and no other.
         // A header without a kid, or a kid the JWKS does not hold, is unverifiable.
         if (typeof header.kid !== "string" || !header.kid) {
@@ -1097,9 +1104,16 @@
         const price = payload.price || {};
         const prop = payload.property || {};
         const req = payload.request || {};
+        // The nights are the days between the two signed dates. An offer need
+        // not carry request.nights (§5: "when present"), so the page counts
+        // them itself and shows "?" only where the dates are not a stay.
+        const nightsFrom = stayDay(req.check_in);
+        const nightsTo = stayDay(req.check_out);
+        const nights = !isNaN(nightsFrom) && !isNaN(nightsTo) && nightsTo > nightsFrom ? (nightsTo - nightsFrom) / STAY_DAY_MS : null;
+        const nightsText = nights === null ? "? nights" : nights === 1 ? "1 night" : nights + " nights";
         const facts = [
           ["Property", prop.name ? esc(prop.name + (prop.city ? ", " + prop.city : "") + (prop.country ? ", " + prop.country : "")) : "—"],
-          ["Stay", req.check_in ? esc(req.check_in + " → " + req.check_out + " (" + (req.nights || "?") + " nights, " + (req.guests || "?") + " guests)") : "—"],
+          ["Stay", req.check_in ? esc(req.check_in + " → " + req.check_out + " (" + nightsText + ", " + (req.guests || "?") + " guests)") : "—"],
           // The schema: agents quote agent_total; public_total is the website's total.
           [
             "Total price",

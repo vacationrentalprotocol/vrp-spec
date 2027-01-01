@@ -1,7 +1,7 @@
 {
   "name": "vrp-peers-negative-v0.1",
   "spec": "https://vacationrentalprotocol.com/spec/peers-v0.1",
-  "description": "peers members a client must ignore in full, with the name of the case (spec/peers-v0.1.md §4 item 1: expected.ignored), and entries it must skip while using the rest (§4 item 2: expected.skipped, with Core §2's reason or self). own_domain is the canonical_domain of the node that publishes the member. schema_valid says whether the member is valid against schemas/peers-v0.1.schema.json; order, the Public Suffix List, closed top-level domains and self are runtime rules the schema cannot express. The controls are valid members.",
+  "description": "peers members a client must ignore in full, with the name of the case (spec/peers-v0.1.md §4 item 1: expected.ignored), and entries it must skip while using the rest (§4 item 2: expected.skipped, with Core §2's reason or self). own_domain is the canonical_domain of the node that publishes the member. schema_valid says whether the member is valid against schemas/peers-v0.1.schema.json; order, the Public Suffix List, closed top-level domains, self and whether the day in updated_at exists in its month are runtime rules the schema cannot express. The controls are valid members.",
   "sources": {
     "psl": "Core §2 and examples/conformance/host-domain/vectors.v0.1.json: the ICANN section of the Public Suffix List; these vectors carry only the rules they depend on.",
     "icann_gtlds": "Core §2: amazon is marked specification13 true in ICANN's gTLD list; booking and hotels are the closed top-level domains Core §2 names."
@@ -78,6 +78,26 @@
         "skipped": []
       },
       "note": "An internationalized name in A-label form."
+    },
+    {
+      "name": "control_leap_day",
+      "own_domain": "example.com",
+      "peers": {
+        "spec": "https://vacationrentalprotocol.com/spec/peers-v0.1",
+        "nodes": [
+          "example.net"
+        ],
+        "updated_at": "2028-02-29T12:00:00Z"
+      },
+      "schema_valid": true,
+      "expected": {
+        "ignored": null,
+        "entries": [
+          "example.net"
+        ],
+        "skipped": []
+      },
+      "note": "2028 is a leap year: 29 February exists, and the member is read."
     },
     {
       "name": "not_object_array",
@@ -177,6 +197,38 @@
       "expected": {
         "ignored": "updated_at_invalid"
       }
+    },
+    {
+      "name": "updated_at_day_not_in_month",
+      "own_domain": "example.com",
+      "peers": {
+        "spec": "https://vacationrentalprotocol.com/spec/peers-v0.1",
+        "nodes": [
+          "example.net"
+        ],
+        "updated_at": "2026-02-31T12:00:00Z"
+      },
+      "schema_valid": true,
+      "expected": {
+        "ignored": "updated_at_invalid"
+      },
+      "note": "February has no 31st day. RFC 3339 §5.7 limits the day to the days the month has, so this is not an RFC 3339 date-time; the schema's pattern cannot say so."
+    },
+    {
+      "name": "updated_at_not_a_leap_year",
+      "own_domain": "example.com",
+      "peers": {
+        "spec": "https://vacationrentalprotocol.com/spec/peers-v0.1",
+        "nodes": [
+          "example.net"
+        ],
+        "updated_at": "2027-02-29T12:00:00Z"
+      },
+      "schema_valid": true,
+      "expected": {
+        "ignored": "updated_at_invalid"
+      },
+      "note": "2027 is not a leap year, so it has no 29 February (RFC 3339 §5.7, Appendix C)."
     },
     {
       "name": "nodes_missing",

@@ -33,6 +33,21 @@ const UTC = /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
+// §3 and §4 item 1: `updated_at` is an RFC 3339 date-time in UTC. The pattern
+// above gives every month 31 days, so it lets "2026-02-31T12:00:00Z" through.
+// RFC 3339 §5.7 limits the day to the days that month has in that year (29 in
+// February only in a leap year, Appendix C), and a date that is on no calendar
+// is not an RFC 3339 date-time.
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+function isUtcDateTime(value) {
+  if (typeof value !== "string" || !UTC.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  const leapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  return day <= (month === 2 && leapYear ? 29 : DAYS_IN_MONTH[month - 1]);
+}
+
 /**
  * §4: read a `peers` member as the node `ownDomain` published it.
  * Returns { ignored: <case name> } when the whole member must be ignored, else
@@ -43,7 +58,7 @@ export function readPeers(member, ownDomain, lists) {
   if (!isObject(member)) return { ignored: "not_object" };
   if (member.spec !== PEERS_SPEC) return { ignored: "unknown_spec" };
   if (Object.keys(member).some((k) => !MEMBERS.has(k))) return { ignored: "unexpected_member" };
-  if ("updated_at" in member && !(typeof member.updated_at === "string" && UTC.test(member.updated_at))) {
+  if ("updated_at" in member && !isUtcDateTime(member.updated_at)) {
     return { ignored: "updated_at_invalid" };
   }
   const nodes = member.nodes;

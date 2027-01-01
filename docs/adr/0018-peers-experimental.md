@@ -80,9 +80,9 @@ lists, is still a node.
 must then prove themselves (D4). A signature would not change what a client may
 conclude, and would add key handling.
 
-**D8. Conformance.** `examples/conformance/peers/negative.v0.1.json` (30 cases:
+**D8. Conformance.** `examples/conformance/peers/negative.v0.1.json` (33 cases:
 members a client ignores in full and entries it skips, each with its name, and
-three valid controls) and `positive.v0.1.json` (a five-domain network, six
+four valid controls) and `positive.v0.1.json` (a five-domain network, six
 walks, each run twice with the entries in reverse order to show the result does
 not depend on it), checked offline by `scripts/verify-peers.mjs` in `npm test`.
 `scripts/validate-artifacts.mjs` checks every member in the vectors against the

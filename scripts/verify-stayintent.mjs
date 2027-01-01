@@ -18,6 +18,9 @@
  *      guests asked for, checked by VRP v0.1 §2, §5, §5.1, §6 and §7. The
  *      rules are the ones the other verifiers in this repository apply
  *      (conformance.mjs, verify-host-domain.mjs, verify-offer-rules.mjs).
+ *      A node may declare "1.0" or "0.1" and sign with either algorithm name
+ *      (spec/v1.0.md §2, §3; ADR 0013 D2, D4), so the three Core schemas are
+ *      read in their 1.0 edition, which every v0.1 document meets as well.
  *
  * Verdicts:
  *   PASS        every required check ran and held                     exit 0
@@ -457,9 +460,9 @@ async function verifyNode(node, query, ctx, checks) {
   const fetchedDiscovery = await getNodeJson(discoveryUrl, domain, ctx);
   if (!settle(fetchedDiscovery, discoveryName)) return null;
   const discovery = fetchedDiscovery.value;
-  const discoveryErrors = validateWithSchema(readSchema("discovery-v0.1.schema.json"), discovery);
+  const discoveryErrors = validateWithSchema(readSchema("discovery-v1.0.schema.json"), discovery);
   if (discoveryErrors.length > 0) {
-    fail(discoveryName, `not valid under discovery-v0.1.schema.json: ${discoveryErrors.slice(0, 3).join("; ")}`);
+    fail(discoveryName, `not valid under discovery-v1.0.schema.json: ${discoveryErrors.slice(0, 3).join("; ")}`);
     return null;
   }
   if (discovery.canonical_domain !== domain) {
@@ -488,9 +491,9 @@ async function verifyNode(node, query, ctx, checks) {
   const fetchedJwks = await getNodeJson(discovery.jwks_url, domain, ctx);
   if (!settle(fetchedJwks, jwksName)) return null;
   const jwks = fetchedJwks.value;
-  const jwksErrors = validateWithSchema(readSchema("jwks-v0.1.schema.json"), jwks);
+  const jwksErrors = validateWithSchema(readSchema("jwks-v1.0.schema.json"), jwks);
   if (jwksErrors.length > 0) {
-    fail(jwksName, `not valid under jwks-v0.1.schema.json: ${jwksErrors.slice(0, 3).join("; ")}`);
+    fail(jwksName, `not valid under jwks-v1.0.schema.json: ${jwksErrors.slice(0, 3).join("; ")}`);
     return null;
   }
   pass(jwksName);
@@ -521,9 +524,9 @@ async function verifyNode(node, query, ctx, checks) {
   const receivedAt = ctx.clock();
   if (!settle(fetchedOffer, offerName)) return null;
   const envelope = fetchedOffer.value;
-  const envelopeErrors = validateWithSchema(readSchema("verified-stay-offer-v0.1.schema.json"), envelope);
+  const envelopeErrors = validateWithSchema(readSchema("verified-stay-offer-v1.0.schema.json"), envelope);
   if (envelopeErrors.length > 0) {
-    const detail = `not valid under verified-stay-offer-v0.1.schema.json: ${envelopeErrors.slice(0, 3).join("; ")}`;
+    const detail = `not valid under verified-stay-offer-v1.0.schema.json: ${envelopeErrors.slice(0, 3).join("; ")}`;
     // §5: for a check_in earlier than the current date at the property a node
     // "answers with an error instead" of an offer. That is not a failure.
     if (mayHavePassed) skip(offerName, `check_in ${asked.check_in} may have passed at the property, where a node answers with an error and not an offer (VRP v0.1 §5); ${detail}`);

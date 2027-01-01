@@ -1,7 +1,7 @@
 {
   "name": "vrp-stayintent-pages-v0.1",
   "protocol_version": "0.1",
-  "description": "Pages (spec/stayintent-discovery-v0.1.md §4.4) and the endpoint a node names in its discovery document (§10). chains[].pages are the pages of one chain in reading order; expected.reason is null for a chain a client accepts, else the name of the first rule it breaks (§4.4; not_response, ranking_signal, monetary_value, trust_summary_not_fact, cursor_invalid, match_count_invalid, cursor_missing, empty_page_with_cursor, chain_open, duplicate_node, not_ascending, match_flag_wrong, match_count_mismatch). endpoints[].value are values of endpoints.stayintent (an array of one to ten https URLs, a set); reasons not_array, empty, too_many_entries, not_string, url_invalid, url_not_https, url_userinfo, duplicate_entry. Whether an address is globally reachable (§10) is a runtime check, not a vector. Example domains only; no implementation or real node is named.",
+  "description": "Pages (spec/stayintent-discovery-v0.1.md §4.4) and the endpoint a node names in its discovery document (§10). chains[].pages are the pages of one chain in reading order; expected.reason is null for a chain a client accepts, else the name of the first rule it breaks (§4.4; not_response, ranking_signal, monetary_value, trust_summary_not_fact, cursor_invalid, match_count_invalid, cursor_missing, empty_page_with_cursor, chain_open, duplicate_node, not_ascending, match_flag_wrong, match_count_mismatch). match_count is compared between the pages that carry it and never with the number of nodes read: a node that begins or stops matching while the chain is read may be present or absent (§4.4), so two controls hold more nodes than the count, and fewer. endpoints[].value are values of endpoints.stayintent (an array of one to ten https URLs, a set); reasons not_array, empty, too_many_entries, not_string, url_invalid, url_not_https, url_userinfo, duplicate_entry. Whether an address is globally reachable (§10) is a runtime check, not a vector. Example domains only; no implementation or real node is named.",
   "query": {
     "protocol": "vrp-stayintent",
     "protocol_version": "0.1",
@@ -199,6 +199,148 @@
         "reason": null
       },
       "note": "The last page MAY be empty (availability changed between pages); match still describes the chain, so it stays \"yes\"."
+    },
+    {
+      "name": "control_match_begins_between_pages",
+      "pages": [
+        {
+          "protocol": "vrp-stayintent",
+          "protocol_version": "0.1",
+          "match": "yes",
+          "nodes": [
+            {
+              "canonical_domain": "example.co.uk",
+              "discovery": "https://example.co.uk/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.co.uk/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.co.uk/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            },
+            {
+              "canonical_domain": "example.com",
+              "discovery": "https://example.com/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.com/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.com/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            }
+          ],
+          "next_cursor": "c1",
+          "match_count": 4
+        },
+        {
+          "protocol": "vrp-stayintent",
+          "protocol_version": "0.1",
+          "match": "yes",
+          "nodes": [
+            {
+              "canonical_domain": "example.net",
+              "discovery": "https://example.net/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.net/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.net/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            },
+            {
+              "canonical_domain": "example.org",
+              "discovery": "https://example.org/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.org/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.org/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            },
+            {
+              "canonical_domain": "xn--exmple-cua.net",
+              "discovery": "https://xn--exmple-cua.net/.well-known/vacation-rental.json",
+              "jwks_url": "https://xn--exmple-cua.net/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://xn--exmple-cua.net/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            }
+          ],
+          "match_count": 4
+        }
+      ],
+      "expected": {
+        "reason": null
+      },
+      "note": "Four matches when the first page was made; a fifth began to match before the second page was read, and it MAY be present (§4.4). match_count stays 4 on both pages: it is the count at the first page, not the number of nodes a client ends up reading."
+    },
+    {
+      "name": "control_match_stops_between_pages",
+      "pages": [
+        {
+          "protocol": "vrp-stayintent",
+          "protocol_version": "0.1",
+          "match": "yes",
+          "nodes": [
+            {
+              "canonical_domain": "example.co.uk",
+              "discovery": "https://example.co.uk/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.co.uk/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.co.uk/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            },
+            {
+              "canonical_domain": "example.com",
+              "discovery": "https://example.com/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.com/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.com/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            }
+          ],
+          "next_cursor": "c1",
+          "match_count": 5
+        },
+        {
+          "protocol": "vrp-stayintent",
+          "protocol_version": "0.1",
+          "match": "yes",
+          "nodes": [
+            {
+              "canonical_domain": "example.net",
+              "discovery": "https://example.net/.well-known/vacation-rental.json",
+              "jwks_url": "https://example.net/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://example.net/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            },
+            {
+              "canonical_domain": "xn--exmple-cua.net",
+              "discovery": "https://xn--exmple-cua.net/.well-known/vacation-rental.json",
+              "jwks_url": "https://xn--exmple-cua.net/.well-known/jwks.json",
+              "verified_stay_offer_endpoint": "https://xn--exmple-cua.net/api/verified-stay-offer",
+              "trust_summary": {
+                "jwks_ed25519": true,
+                "signed_offer_capable": true
+              }
+            }
+          ],
+          "match_count": 5
+        }
+      ],
+      "expected": {
+        "reason": null
+      },
+      "note": "Five matches when the first page was made; example.org stopped matching before the second page was made, and it MAY be absent (§4.4). Four nodes are read and match_count stays 5 on both pages."
     },
     {
       "name": "duplicate_node",
@@ -571,82 +713,6 @@
       "note": "The last page still carries next_cursor: the client has not read the chain."
     },
     {
-      "name": "match_count_mismatch",
-      "pages": [
-        {
-          "protocol": "vrp-stayintent",
-          "protocol_version": "0.1",
-          "match": "yes",
-          "nodes": [
-            {
-              "canonical_domain": "example.co.uk",
-              "discovery": "https://example.co.uk/.well-known/vacation-rental.json",
-              "jwks_url": "https://example.co.uk/.well-known/jwks.json",
-              "verified_stay_offer_endpoint": "https://example.co.uk/api/verified-stay-offer",
-              "trust_summary": {
-                "jwks_ed25519": true,
-                "signed_offer_capable": true
-              }
-            },
-            {
-              "canonical_domain": "example.com",
-              "discovery": "https://example.com/.well-known/vacation-rental.json",
-              "jwks_url": "https://example.com/.well-known/jwks.json",
-              "verified_stay_offer_endpoint": "https://example.com/api/verified-stay-offer",
-              "trust_summary": {
-                "jwks_ed25519": true,
-                "signed_offer_capable": true
-              }
-            }
-          ],
-          "next_cursor": "c1",
-          "match_count": 4
-        },
-        {
-          "protocol": "vrp-stayintent",
-          "protocol_version": "0.1",
-          "match": "yes",
-          "nodes": [
-            {
-              "canonical_domain": "example.net",
-              "discovery": "https://example.net/.well-known/vacation-rental.json",
-              "jwks_url": "https://example.net/.well-known/jwks.json",
-              "verified_stay_offer_endpoint": "https://example.net/api/verified-stay-offer",
-              "trust_summary": {
-                "jwks_ed25519": true,
-                "signed_offer_capable": true
-              }
-            },
-            {
-              "canonical_domain": "example.org",
-              "discovery": "https://example.org/.well-known/vacation-rental.json",
-              "jwks_url": "https://example.org/.well-known/jwks.json",
-              "verified_stay_offer_endpoint": "https://example.org/api/verified-stay-offer",
-              "trust_summary": {
-                "jwks_ed25519": true,
-                "signed_offer_capable": true
-              }
-            },
-            {
-              "canonical_domain": "xn--exmple-cua.net",
-              "discovery": "https://xn--exmple-cua.net/.well-known/vacation-rental.json",
-              "jwks_url": "https://xn--exmple-cua.net/.well-known/jwks.json",
-              "verified_stay_offer_endpoint": "https://xn--exmple-cua.net/api/verified-stay-offer",
-              "trust_summary": {
-                "jwks_ed25519": true,
-                "signed_offer_capable": true
-              }
-            }
-          ],
-          "match_count": 4
-        }
-      ],
-      "expected": {
-        "reason": "match_count_mismatch"
-      },
-      "note": "Five nodes, a count of four."
-    },
-    {
       "name": "match_count_differs_between_pages",
       "pages": [
         {
@@ -719,7 +785,8 @@
       ],
       "expected": {
         "reason": "match_count_mismatch"
-      }
+      },
+      "note": "match_count is the same on every page that carries it (§4.4): 5 on the first page, 3 on the second."
     },
     {
       "name": "match_flag_wrong",

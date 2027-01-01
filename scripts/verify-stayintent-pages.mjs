@@ -6,9 +6,14 @@
 //               Across a chain the nodes are in ascending order of
 //               canonical_domain, each at most once; no empty page carries a
 //               cursor; the chain ends; match describes the chain; match_count,
-//               where given, is the number of nodes in the chain; and every page
-//               is priceless and rank-free (§4.1–§4.3). Each negative chain
-//               breaks one rule and carries the name of its case.
+//               where given, is the same on every page that carries it; and
+//               every page is priceless and rank-free (§4.1–§4.3). Each
+//               negative chain breaks one rule and carries the name of its case.
+//               match_count is the index's count when it made the first page.
+//               It is not compared with the nodes a client ends up reading: a
+//               node that begins or stops matching while the chain is read MAY
+//               be present or absent (§4.4), so a chain can hold more nodes
+//               than the count, or fewer, and be correct.
 //   endpoints — values of `endpoints.stayintent` a client accepts (a set of one
 //               to ten absolute https URLs without userinfo, on any domain) and
 //               rejects (§10).
@@ -84,7 +89,11 @@ export function checkChain(pages) {
   }
   const expectedMatch = domains.length > 0 ? "yes" : "no";
   if (pages.some((p) => p.match !== expectedMatch)) return "match_flag_wrong";
-  if (pages.some((p) => "match_count" in p && p.match_count !== domains.length)) return "match_count_mismatch";
+  // §4.4: "the same on every page that carries it". Nothing more can be held
+  // against the count: it describes the moment of the first page, and matches
+  // may come and go before the last one is read.
+  const counts = new Set(pages.filter((p) => "match_count" in p).map((p) => p.match_count));
+  if (counts.size > 1) return "match_count_mismatch";
   return null;
 }
 

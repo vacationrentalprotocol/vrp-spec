@@ -192,10 +192,12 @@ Wikidata QID + OSM.
   response shape + that a pointed node's offer verifies — anyone can run it.
 - **Pages vector** (`examples/conformance/stayintent/pages.v0.1.json`): one
   chain of three pages over five nodes in ascending domain order with
-  `match_count`, chains a client must reject (a node repeated across pages,
-  pages out of order, an empty page with a cursor, a chain that does not end, a
-  count that does not add up, a ranking signal, a monetary value), and
-  `endpoints.stayintent` lists a client accepts and rejects (§10).
+  `match_count`, two chains a client accepts in which a node begins or stops
+  matching between pages (the count is the first page's, so it is not the
+  number of nodes read), chains a client must reject (a node repeated across
+  pages, pages out of order, an empty page with a cursor, a chain that does not
+  end, a count that differs between pages, a ranking signal, a monetary value),
+  and `endpoints.stayintent` lists a client accepts and rejects (§10).
   `scripts/verify-stayintent-pages.mjs` checks it offline in `npm test`.
 - **Conformance:** the StayIntent contract is defined by this specification and
   its conformance vectors. A conformant surface is any deterministic

@@ -92,8 +92,10 @@ expensive to implement; this one is both.
 optional `cursor`; `stayintent-response-v0.1.schema.json` gains the optional
 `next_cursor` and `match_count`. Both schemas keep `additionalProperties: false`,
 so a response that carries anything else is still invalid.
-`examples/conformance/stayintent/pages.v0.1.json` (18 chains, 4 of them
-controls, and 11 `endpoints.stayintent` lists) is checked offline by
+`examples/conformance/stayintent/pages.v0.1.json` (19 chains, 6 of them
+controls, two of which hold more nodes than `match_count`, and fewer, because
+a node began or stopped matching between pages; and 11 `endpoints.stayintent`
+lists) is checked offline by
 `scripts/verify-stayintent-pages.mjs` in `npm test`.
 `scripts/validate-artifacts.mjs` now checks every StayIntent vector against the
 StayIntent schemas, which it did not before, and applies an

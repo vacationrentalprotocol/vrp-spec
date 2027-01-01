@@ -1033,72 +1033,105 @@ const finish = async (page, running) => {
 }
 
 // ── film: one chain of frames, whatever is pressed ──────────────────────────
+// The film is "From host answers to a verified offer": the page verifies a
+// saved, signed example (Ed25519, a fixed clock), then plays 40 seconds under
+// a Play/Pause button, a Restart button and a position slider. The script runs
+// here as it stands in the page, against the page's own saved example.
 {
-  const source = inlineScripts(html("film.html"));
+  const page = html("film.html");
+  const source = inlineScripts(page);
   check("film.html: one inline script", source.length === 1);
-  const film = (reduced) => {
+  const saved = page.match(/<script type="application\/json" id="fixture">([\s\S]*?)<\/script>/)?.[1] ?? "";
+  check("film.html: the signed example is saved in the page", saved.trim().startsWith("{"));
+  const film = async (reduced) => {
     const elements = new Map();
-    let queued = [];
+    const queued = new Map();
+    let asked = 0;
+    let clock = 0;
     const make = () => {
       const classes = new Set();
       return {
-        dataset: {}, children: [], listeners: {}, textContent: "",
-        classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) },
-        appendChild(child) { this.children.push(child); },
-        addEventListener(type, fn) { this.listeners[type] = fn; },
+        dataset: {}, style: {}, children: [], textContent: "", className: "", hidden: false, value: "0",
+        classList: { toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)), contains: (c) => classes.has(c) },
+        append(...kids) { this.children.push(...kids); },
       };
     };
     const el = (id) => { if (!elements.has(id)) elements.set(id, make()); return elements.get(id); };
-    const scenes = Array.from({ length: 5 }, (_x, i) => { const s = make(); s.dataset.s = String(i); return s; });
+    el("fixture").textContent = saved;
+    // The button's words as the page's markup gives them, before any press.
+    el("play").textContent = page.match(/<button type="button" id="play">([^<]*)<\/button>/)?.[1] ?? "";
+    // Hidden in the page's own markup until the film reaches them.
+    for (const id of ["detail", "signed", "verification", "checks", "outcome"]) el(id).hidden = true;
+    const body = make();
+    const details = make();
+    const frameWindow = {};
     const context = vm.createContext({
-      document: { getElementById: el, querySelectorAll: () => scenes, createElement: make },
-      window: { matchMedia: () => ({ matches: reduced }) },
-      location: { hash: "", pathname: "/film" },
-      history: { replaceState() {} },
-      requestAnimationFrame(fn) { queued.push(fn); return queued.length; },
+      document: { getElementById: el, createElement: make, querySelector: (q) => (q === ".body" ? body : details) },
+      matchMedia: () => ({ matches: reduced, addEventListener() {} }),
+      window: { addEventListener() {} },
+      location: { hash: "" },
+      self: frameWindow,
+      top: frameWindow,
+      performance: { now: () => clock },
+      requestAnimationFrame(fn) { asked += 1; queued.set(asked, fn); return asked; },
+      cancelAnimationFrame(id) { queued.delete(id); },
+      crypto: globalThis.crypto, atob, TextDecoder, TextEncoder, URL, Blob, setTimeout,
     });
     vm.runInContext(source[0] ?? "", context, { filename: "film.html" });
+    // The page checks its saved example first and starts only after that.
+    for (let i = 0; i < 500 && el("checks").hidden && !/unavailable/i.test(el("status").textContent); i++) await new Promise((done) => setImmediate(done));
     return {
-      press: (id) => el(id).listeners.click(),
-      // One display frame at time `ts`: every callback asked for runs once.
-      frame(ts) { const now = queued; queued = []; for (const fn of now) fn(ts); return now.length; },
-      waiting: () => queued.length,
-      scene: () => scenes.findIndex((s) => s.classList.contains("show")),
-      button: () => el("pause").textContent,
+      press: (id) => el(id).onclick(),
+      slide: (seconds) => el("seek").oninput({ target: { value: String(seconds) } }),
+      // One display frame at `ms`: every callback asked for runs once.
+      frame(ms) { clock = ms; const now = [...queued.values()]; queued.clear(); for (const fn of now) fn(ms); return now.length; },
+      waiting: () => queued.size,
+      title: () => el("title").textContent,
+      button: () => el("play").textContent,
+      at: () => Number(el("seek").value),
+      verified: () => el("checks").hidden === false,
+      slid: () => el("detail").style.transform,
     };
   };
-  const f = film(false);
-  same("film.html: it starts, with one frame asked for", f.waiting(), 1);
+  const f = await film(false);
+  check("film.html: the saved example verifies in the page before anything is shown as verified", f.verified());
+  check("film.html: it starts, with one frame asked for, and the button offers Pause", f.waiting() === 1 && f.button() === "Pause");
   f.frame(1000);
   same("film.html: playing — one frame asked for", f.waiting(), 1);
   for (let i = 1; i <= 4; i++) {
-    f.press("replay");
+    f.press("restart");
     f.frame(1000 + 16 * i);
-    same(`film.html: Replay pressed ${i} time${i === 1 ? "" : "s"} while playing — still one chain of frames`, f.waiting(), 1);
+    same(`film.html: Restart pressed ${i} time${i === 1 ? "" : "s"} while playing — still one chain of frames`, f.waiting(), 1);
   }
-  f.frame(2000);
-  f.frame(2000 + 3500);
-  same("film.html: the film moves on to the second scene", f.scene(), 1);
-  f.press("pause");
-  f.frame(6000);
-  check("film.html: Pause — no frame is asked for, the scene stays, the button offers Play", f.waiting() === 0 && f.scene() === 1 && f.button() === "▶ Play");
-  f.press("pause");
+  f.press("restart");
+  f.frame(1064 + 12000);
+  same("film.html: the film moves on to the second scene", f.title(), "The host domain signs the offer.");
+  f.press("play");
+  const paused = f.at();
+  check("film.html: Pause — no frame is asked for, the scene stays, the button offers Play", f.waiting() === 0 && f.frame(20000) === 0 && f.at() === paused && f.title() === "The host domain signs the offer." && f.button() === "Play film");
+  f.press("play");
   same("film.html: Play again — one chain of frames", f.waiting(), 1);
-  f.frame(10000);
-  f.frame(10000 + 3400);
-  same("film.html: it goes on from where it was paused, to the third scene", f.scene(), 2);
-  f.press("pause");
-  f.press("replay");
-  f.press("pause");
-  f.press("pause");
-  f.frame(20000);
-  same("film.html: Pause, Replay, Pause, Play in a row — one chain of frames", f.waiting(), 1);
-  const r = film(true);
-  check("film.html, reduced motion: nothing moves and no frame is asked for until Play", r.waiting() === 0 && r.scene() === 0 && r.button() === "▶ Play");
-  r.press("pause");
-  r.frame(1000);
-  r.frame(1000 + 3500);
-  check("film.html, reduced motion: Play starts it, with one chain of frames", r.waiting() === 1 && r.scene() === 1);
+  f.frame(20000 + 13000);
+  check("film.html: it goes on from where it was paused, to the third scene", f.at() === paused + 13 && f.title() === "The agent verifies the offer.");
+  f.slide(5);
+  f.frame(20000 + 13016);
+  check("film.html: the slider moved while playing — the film is there, still one chain of frames", f.waiting() === 1 && f.title() === "The host answers." && f.at() >= 5 && f.at() < 6);
+  f.press("play");
+  f.press("restart");
+  f.press("play");
+  f.press("play");
+  f.frame(40000);
+  same("film.html: Pause, Restart, Pause, Play in a row — one chain of frames", f.waiting(), 1);
+  f.frame(40000 + 41000);
+  check("film.html: at the end nothing more is asked for and the button offers Replay", f.waiting() === 0 && f.at() === 40 && f.button() === "Replay" && f.title() === "What can the agent say?");
+  f.press("play");
+  f.frame(90000);
+  check("film.html: Replay starts from the beginning, with one chain of frames", f.waiting() === 1 && f.title() === "The host answers.");
+  const r = await film(true);
+  check("film.html, reduced motion: the example verifies, nothing moves and no frame is asked for until Play", r.verified() && r.waiting() === 0 && r.at() === 0 && r.title() === "The host answers." && r.button() === "Play film");
+  r.press("play");
+  r.frame(12000);
+  check("film.html, reduced motion: Play starts it, with one chain of frames, and nothing slides in", r.waiting() === 1 && r.title() === "The host domain signs the offer." && r.slid() === "translateY(0px)");
 }
 
 // ── requests, receipts: a silent property or log is unknown, not a failure ──
@@ -1137,8 +1170,8 @@ const finish = async (page, running) => {
   // A request to this site carries the page's own address, and a prefilled
   // address names the host and the stay: the page makes no promise about that.
   check("words verify.html: no promise that a request carries nothing", !/Nothing is sent anywhere/.test(flat(V)) && !/carr(y|ies) nothing/.test(flat(V)) && !/nothing about the (offer|host|stay)/.test(flat(V)));
-  check("words film.html: the film is labelled an illustration, with the way to the real check", /An illustration with example values, not a live verification\. <a href="\/demo">Run the real check<\/a>\./.test(F));
-  check("words film.html: a pause control, and nothing moves under reduced motion until asked", /id="pause"/.test(F) && /prefers-reduced-motion: reduce\)"\)\.matches/.test(F));
+  check("words film.html: the film says it is an offline example, on a host name that cannot be a real host", /Offline example · example-host\.invalid/.test(F) && /The example uses a saved public key, an Ed25519 signature and a fixed clock\./.test(flat(F)));
+  check("words film.html: play and pause, restart and a named position slider, and reduced motion is read", /<button type="button" id="play">/.test(F) && /<button type="button" id="restart">/.test(F) && /<input id="seek" aria-label="Film position in seconds" type="range"/.test(F) && /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/.test(F));
 }
 
 if (failures.length > 0) {

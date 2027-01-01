@@ -1,0 +1,41 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://vacationrentalprotocol.com/spec/v0.1",
+      "service-doc": [
+        {
+          "href": "https://vacationrentalprotocol.com/spec/v0.1",
+          "type": "text/html",
+          "title": "Vacation Rental Protocol (VRP) v0.1: the interface every host domain serves (discovery, JWKS, signed verified stay offer)"
+        },
+        {
+          "href": "https://vacationrentalprotocol.com/spec/v0.1.md",
+          "type": "text/markdown",
+          "title": "VRP v0.1, Markdown"
+        }
+      ],
+      "service-desc": [
+        {
+          "href": "https://vacationrentalprotocol.com/schemas/discovery-v0.1.schema.json",
+          "type": "application/schema+json",
+          "title": "Discovery document served at /.well-known/vacation-rental.json on each host domain"
+        },
+        {
+          "href": "https://vacationrentalprotocol.com/schemas/jwks-v0.1.schema.json",
+          "type": "application/schema+json",
+          "title": "Host-domain JWKS (Ed25519 public keys)"
+        },
+        {
+          "href": "https://vacationrentalprotocol.com/schemas/verified-stay-offer-v0.1.schema.json",
+          "type": "application/schema+json",
+          "title": "Signed verified stay offer"
+        },
+        {
+          "href": "https://vacationrentalprotocol.com/schemas/verified-stay-offer-verification-result-v0.1.schema.json",
+          "type": "application/schema+json",
+          "title": "Verification result"
+        }
+      ]
+    }
+  ]
+}

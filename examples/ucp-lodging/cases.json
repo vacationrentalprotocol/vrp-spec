@@ -1,0 +1,1597 @@
+{
+  "description": "A made-up vacation rental answers a UCP lodging booking session. Each case compares the session with the offer the host's domain signed before it. Informative; see docs/interop/ucp-lodging-booking.md.",
+  "now": "2026-06-02T12:05:00Z",
+  "asked": {
+    "check_in": "2026-09-12",
+    "check_out": "2026-09-15",
+    "guests": 2
+  },
+  "fetched_domain": "example-host.invalid",
+  "discovery": {
+    "protocol": "vacation-rental-protocol",
+    "protocol_version": "0.1",
+    "canonical_domain": "example-host.invalid"
+  },
+  "jwks": {
+    "keys": [
+      {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "example-host.invalid-test-vector-2026",
+        "use": "sig",
+        "alg": "EdDSA",
+        "key_ops": [
+          "verify"
+        ],
+        "x": "8R0pcKv0FNVbtVUQg8hjC6qKPHEG-34D2pGt_yHOKeY"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "unchanged",
+      "note": "The host signed 480.00 EUR and the session says 480.00 EUR.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "matches"
+      }
+    },
+    {
+      "name": "price_changed",
+      "note": "The host signed 400.00 EUR and the session says 480.00 EUR. The comparison shows the difference, not the reason for it.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDAwMDAsImFnZW50X3RvdGFsIjo0MDAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.ZH7OFR9gvjwAXRu8wXIZYWgS4_XFBEXJDhHJZDhV_hajyFPU_Ri0eRkzFY8iPzq4u3XlZPG2FI0O3UBVHVlcCw",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "total",
+            "signed": 40000,
+            "session": 48000
+          }
+        ]
+      }
+    },
+    {
+      "name": "whole_currency_units",
+      "note": "The offer states 480 with minor_unit false. UCP counts in cents, so it is 48000 there: the same price.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwLCJhZ2VudF90b3RhbCI6NDgwLCJtaW5vcl91bml0IjpmYWxzZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.vD1MXjdSPpjJ0BgGbf-AtVAxevxd65rBFGcIfujqt0IPW0Cdp7g1HVOuAtr_r9N2Fh8VXiYd-VOv0KE2KIfABA",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "matches"
+      }
+    },
+    {
+      "name": "currency_changed",
+      "note": "The same number in another currency.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "USD",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "currency",
+            "signed": "EUR",
+            "session": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "name": "check_in_changed",
+      "note": "The session is for an earlier arrival.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-11",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "check_in",
+            "signed": "2026-09-12",
+            "session": "2026-09-11"
+          }
+        ]
+      }
+    },
+    {
+      "name": "guests_changed",
+      "note": "The session is for another number of guests.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 3,
+              "total": 3
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "guests",
+            "signed": 2,
+            "session": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "property_changed",
+      "note": "The session is for another home.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "another-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "property",
+            "signed": "example-property",
+            "session": "another-property"
+          }
+        ]
+      }
+    },
+    {
+      "name": "whole_forint",
+      "note": "120000 HUF with minor_unit false. ISO 4217 gives the forint two decimals, so it is 12000000 in UCP.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkhVRiIsInB1YmxpY190b3RhbCI6MTIwMDAwLCJhZ2VudF90b3RhbCI6MTIwMDAwLCJtaW5vcl91bml0IjpmYWxzZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.jRmR4li65v_qglAhEIFHtc_n6TF_TepFClFt44-G1G-lzq243a1ayHzkZgtUNowoDAbQ9zLRbtImt-kl10bmBA",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 12000000
+              },
+              {
+                "type": "total",
+                "amount": 12000000
+              }
+            ]
+          }
+        ],
+        "currency": "HUF",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 12000000
+          },
+          {
+            "type": "total",
+            "amount": 12000000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "matches"
+      }
+    },
+    {
+      "name": "another_address_on_the_host_domain",
+      "note": "The session has its own address on the host's domain. The guest stays with the host, but it is not the address the host signed.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/booking-sessions/booking-example-1"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "handoff_address",
+            "signed": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1",
+            "session": "https://example-host.invalid/booking-sessions/booking-example-1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "sent_to_another_site",
+      "note": "The session sends the guest somewhere the host did not sign.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://another-site.invalid/book"
+      },
+      "expected": {
+        "result": "differs",
+        "differences": [
+          {
+            "field": "handoff_site",
+            "signed": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1",
+            "session": "https://another-site.invalid/book"
+          }
+        ]
+      }
+    },
+    {
+      "name": "offer_altered",
+      "note": "Someone wrote 520.00 EUR into both the offer and the session. The signature no longer fits, so the offer proves nothing.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NTIwMDAsImFnZW50X3RvdGFsIjo1MjAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 52000
+              },
+              {
+                "type": "total",
+                "amount": 52000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 52000
+          },
+          {
+            "type": "total",
+            "amount": 52000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "no_comparison",
+        "reasons": [
+          "signature_mismatch"
+        ]
+      }
+    },
+    {
+      "name": "offer_expired",
+      "note": "The offer has passed its valid_until. Ask the host's domain for a new one.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "now": "2026-06-02T12:10:00Z",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "no_comparison",
+        "reasons": [
+          "expired"
+        ]
+      }
+    },
+    {
+      "name": "offer_from_another_domain",
+      "note": "The agent is dealing with one domain and the offer names another.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "fetched_domain": "other-host.invalid",
+      "discovery": {
+        "protocol": "vacation-rental-protocol",
+        "protocol_version": "0.1",
+        "canonical_domain": "other-host.invalid"
+      },
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "no_comparison",
+        "reasons": [
+          "offer_domain_mismatch"
+        ]
+      }
+    },
+    {
+      "name": "session_canceled",
+      "note": "The session is no longer valid. It says nothing about the stay.",
+      "offer_jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "canceled",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z"
+      },
+      "expected": {
+        "result": "no_comparison",
+        "reasons": [
+          "session_canceled"
+        ]
+      }
+    },
+    {
+      "name": "no_offer",
+      "note": "Nobody kept a signed offer. That is not a sign that anything is wrong.",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1"
+      },
+      "expected": {
+        "result": "no_comparison",
+        "reasons": [
+          "no_signed_offer"
+        ]
+      }
+    },
+    {
+      "name": "offer_carried_in_the_session",
+      "note": "The session itself carries the signed offer, so whoever receives it can make the same comparison.",
+      "session": {
+        "ucp": {
+          "version": "2026-12-22",
+          "status": "success",
+          "capabilities": {
+            "dev.ucp.lodging.booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ],
+            "com.vacationrentalprotocol.example.offer_in_booking": [
+              {
+                "version": "2026-12-22"
+              }
+            ]
+          },
+          "payment_handlers": {}
+        },
+        "id": "booking-example-1",
+        "status": "requires_escalation",
+        "property": {
+          "id": "example-property",
+          "name": "Example Host Stay",
+          "address": {
+            "address_locality": "Exampletown",
+            "address_country": "SE"
+          }
+        },
+        "stays": [
+          {
+            "id": "offer-example-1",
+            "accommodation_type": {
+              "id": "entire-home",
+              "title": "Entire home",
+              "capacity": {
+                "total": 4
+              }
+            },
+            "rate_plan": {
+              "id": "direct",
+              "title": "Direct booking"
+            },
+            "occupancy": {
+              "adults": 2,
+              "total": 2
+            },
+            "stay_dates": {
+              "start_date": "2026-09-12",
+              "end_date": "2026-09-15"
+            },
+            "totals": [
+              {
+                "type": "subtotal",
+                "amount": 48000
+              },
+              {
+                "type": "total",
+                "amount": 48000
+              }
+            ]
+          }
+        ],
+        "currency": "EUR",
+        "totals": [
+          {
+            "type": "subtotal",
+            "amount": 48000
+          },
+          {
+            "type": "total",
+            "amount": 48000
+          }
+        ],
+        "messages": [
+          {
+            "type": "error",
+            "code": "continue_on_host_site",
+            "severity": "requires_buyer_input",
+            "content": "Guest details and payment are entered on the host's own website."
+          }
+        ],
+        "links": [
+          {
+            "type": "terms_of_service",
+            "url": "https://example-host.invalid/terms"
+          }
+        ],
+        "expires_at": "2026-06-02T12:10:00Z",
+        "continue_url": "https://example-host.invalid/book?checkIn=2026-09-12&checkOut=2026-09-15&guests=2&offer_id=offer-example-1",
+        "vrp_offer": {
+          "format": "jws_compact",
+          "jws": "eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCIsImtpZCI6ImV4YW1wbGUtaG9zdC5pbnZhbGlkLXRlc3QtdmVjdG9yLTIwMjYifQ.eyJraW5kIjoidmVyaWZpZWRfc3RheV9vZmZlciIsInByb3RvY29sX3ZlcnNpb24iOiIwLjEiLCJjYW5vbmljYWxfZG9tYWluIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJub2RlX2lkIjoiZXhhbXBsZS1ob3N0LmludmFsaWQiLCJnZW5lcmF0ZWRfYXQiOiIyMDI2LTA2LTAyVDEyOjAwOjAwWiIsInZhbGlkX3VudGlsIjoiMjAyNi0wNi0wMlQxMjoxMDowMFoiLCJyZXF1ZXN0Ijp7ImNoZWNrX2luIjoiMjAyNi0wOS0xMiIsImNoZWNrX291dCI6IjIwMjYtMDktMTUiLCJndWVzdHMiOjJ9LCJwcm9wZXJ0eSI6eyJwcm9wZXJ0eV9pZCI6ImV4YW1wbGUtcHJvcGVydHkiLCJuYW1lIjoiRXhhbXBsZSBIb3N0IFN0YXkiLCJ1cmwiOiJodHRwczovL2V4YW1wbGUtaG9zdC5pbnZhbGlkLyJ9LCJhdmFpbGFiaWxpdHkiOnsiYXZhaWxhYmxlIjp0cnVlLCJzb3VyY2UiOiJvZmZpY2lhbF9ob3N0X2RvbWFpbiJ9LCJwcmljZSI6eyJjdXJyZW5jeSI6IkVVUiIsInB1YmxpY190b3RhbCI6NDgwMDAsImFnZW50X3RvdGFsIjo0ODAwMCwibWlub3JfdW5pdCI6dHJ1ZSwiZXhhY3QiOnRydWV9LCJib29raW5nIjp7ImRpcmVjdF9ib29raW5nX3VybCI6Imh0dHBzOi8vZXhhbXBsZS1ob3N0LmludmFsaWQvYm9vaz9jaGVja0luPTIwMjYtMDktMTImY2hlY2tPdXQ9MjAyNi0wOS0xNSZndWVzdHM9MiZvZmZlcl9pZD1vZmZlci1leGFtcGxlLTEiLCJvZmZlcl9pZCI6Im9mZmVyLWV4YW1wbGUtMSJ9LCJhZ2VudF9wZXJtaXNzaW9uIjp7Im1heV9xdW90ZV9hc19vZmZpY2lhbF9kaXJlY3Rfb2ZmZXIiOnRydWUsIm11c3Rfbm90X2NsYWltX290YV9jb21wYXJpc29uX3dpdGhvdXRfc2lnbmVkX290YV9wcmljZSI6dHJ1ZX19.0UjRUeiZK8ZdHrCTdmjvgv8oT-9QW_mYxXIS5Bls91fMWlrdVABT9SFqgE7leH51n8e_EVlYQ9BG2AueMGCBBg"
+        }
+      },
+      "expected": {
+        "result": "matches"
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://vacationrentalprotocol.com/</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/vrp-vacation-rental</loc>
@@ -10,19 +10,19 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/what-is-vrp</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/source-pack</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/reference-implementation</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/verify</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/declarations</loc>
@@ -30,23 +30,23 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/implement</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/implementations</loc>
-    <lastmod>2026-11-06</lastmod>
+    <lastmod>2026-12-26</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/film</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/demo</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/first-mover-evidence-memo</loc>
-    <lastmod>2026-10-13</lastmod>
+    <lastmod>2026-11-25</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/terms</loc>
@@ -58,7 +58,7 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/spec/v0.1</loc>
-    <lastmod>2026-10-29</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/spec/attestations-v0.1</loc>
@@ -82,11 +82,15 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/interop-and-trust-positioning</loc>
-    <lastmod>2026-10-30</lastmod>
+    <lastmod>2026-12-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/interop/cm-ai-docking-port</loc>
     <lastmod>2026-10-28</lastmod>
+  </url>
+  <url>
+    <loc>https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/agent-guide</loc>
@@ -94,7 +98,7 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/implement-vrp</loc>
-    <lastmod>2026-11-04</lastmod>
+    <lastmod>2026-11-27</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/implement-attestations</loc>
@@ -130,7 +134,7 @@
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/verify-receipt</loc>
-    <lastmod>2026-10-20</lastmod>
+    <lastmod>2026-12-09</lastmod>
   </url>
   <url>
     <loc>https://vacationrentalprotocol.com/docs/conformance-report</loc>

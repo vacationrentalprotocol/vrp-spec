@@ -28,7 +28,7 @@ by one of them.
 The rule applies to every substantive change, including one that would weaken
 Core v0.1 §2 (a node is a domain registered for the host, never a name under
 another party's domain). The rule as written does not protect that section, or
-any other, against a change approved inside one organization.
+any other, against a change written and approved inside one organization.
 
 This is the pattern the larger standards bodies avoid. RFC 6410 §2.2 (read
 2026-11-04): a document advances "in an IETF-wide Last Call of at least four
@@ -97,8 +97,21 @@ unchanged.
 ## Consequences
 
 - No substantive change, including a change to Core v0.1 §2, can be approved
-  inside one organization. This holds for the reference implementer as for any
-  other operator (ADR 0002): the rule names no company and favours none.
+  without a maintainer who is independent of its author (D1). A change written
+  inside one organization can therefore not be approved by that organization
+  alone. This holds for the reference implementer as for any other operator
+  (ADR 0002): the rule names no company and favours none.
+- D1 asks for independence from the author. It does not ask that the two
+  approvers be independent of each other. A change written by a maintainer who
+  is independent of the other maintainers can be approved by two maintainers
+  who are not independent of each other: with the three maintainers
+  MAINTAINERS.md lists today, a change by the independent maintainer can be
+  approved by the lead maintainer and the project-continuity maintainer. So
+  both approvals of a change can come from inside one organization when its
+  author is outside it. Requiring the approvers to be independent of each other
+  would be a different decision, and this record does not make it: with three
+  maintainers of whom two are not independent of each other, it would leave no
+  two maintainers able to approve a substantive change by the third.
 - The lead maintainer keeps the merge and the editorial role; what changes is
   who must have said yes first.
 - The project depends on having at least one independent maintainer active.
@@ -107,5 +120,8 @@ unchanged.
 - Editorial and non-breaking changes are unchanged (GOVERNANCE.md §4): one
   maintainer approves and merges, and that maintainer may be the change's
   author.
-- This record, ADR 0015 and ADR 0016 are approved under the rule they describe:
-  the independent maintainer's approval is one of the two for each of them.
+- This record, ADR 0015 and ADR 0016 are to be approved under the rule they
+  describe: each is accepted only with two approvals that count on its current
+  head (D3), one of them from a maintainer independent of its author. An
+  approval given on an earlier head, before the text changed, is not one of
+  them.

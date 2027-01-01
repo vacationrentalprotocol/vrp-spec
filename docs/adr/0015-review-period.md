@@ -48,7 +48,23 @@ and before any outside implementer had seen it.
 
 **D2. Start and restart.** The period runs from the moment the change is
 marked ready for review. It starts again when the change is converted to draft
-and back, or when its head changes other than by merging `main` into it.
+and back, or when its head changes.
+
+One kind of new head does not start the period again: a merge of `main` into
+the change that leaves the content and meaning of the change under review
+unchanged, so that what the change adds, alters or removes compared with
+`main` is the same after the merge as before it (the test of ADR 0014 D3,
+condition 2).
+
+A merge of `main` is not exempt because it is a merge of `main`. Where
+resolving a conflict, or anything else in the merge, alters, adds or removes
+part of what the change says, the period starts again, as for any other new
+head: those who read the change have not had the period with the text that
+would be merged. A conflict resolved without touching what the change says (a
+date stamp, a generated page or a list of test commands that both sides moved)
+does not start it again. The maintainer who merges records in the pull request
+which of the two it was, with the head before the merge and the head after it.
+Doubt starts the period again.
 
 **D3. At risk.** A substantive change to the specification MAY mark a part of
 the text "at risk". A part marked at risk MAY be removed before merge without
@@ -56,7 +72,10 @@ restarting the period; any other change restarts it (D2).
 
 D2 and D3 are rules about the review period only. Whether an approval given on
 an earlier head still counts is decided by ADR 0014 D3; neither a merge of
-`main` nor the removal of a part at risk makes it count by itself.
+`main` nor the removal of a part at risk makes it count by itself. The two
+rules differ on one case: a merge of `main` that resolves a conflict without
+changing what the change says does not start the period again (D2), and still
+needs new approvals on the new head (ADR 0014 D3).
 
 **D4. Security corrections.** A correction that closes a security gap under
 §5 "Before 1.0" keeps the 7-day period and, where the gap is being exploited,

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vacationrentalprotocol.com/examples/ucp-lodging/offer-in-booking.schema.json",
+  "name": "com.vacationrentalprotocol.example.offer_in_booking",
+  "version": "2026-12-22",
+  "title": "Signed stay offer carried in a UCP booking session (example)",
+  "description": "Example of a UCP extension. It is not part of VRP and not a published UCP capability. See docs/interop/ucp-lodging-booking.md.",
+  "requires": {
+    "capabilities": {
+      "dev.ucp.lodging.booking": { "min": "2026-12-22" }
+    }
+  },
+  "$defs": {
+    "vrp_offer": {
+      "type": "object",
+      "description": "The host-signed stay offer this session was opened from, byte for byte as the host's domain issued it.",
+      "additionalProperties": false,
+      "required": ["format", "jws"],
+      "properties": {
+        "format": { "const": "jws_compact" },
+        "jws": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "dev.ucp.lodging.booking": {
+      "title": "Booking with a signed stay offer",
+      "allOf": [
+        { "$ref": "https://ucp.dev/schemas/lodging/booking.json" },
+        {
+          "type": "object",
+          "properties": {
+            "vrp_offer": { "$ref": "#/$defs/vrp_offer", "ucp_request": "omit" }
+          }
+        }
+      ]
+    }
+  }
+}

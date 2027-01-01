@@ -165,7 +165,7 @@ notes live in [`docs/security/`](./docs/security/):
 - [Key rotation](./docs/security/KEY_ROTATION.md) — additive rotation per spec §3.1, and the current verified live-node key posture.
 - [Incident response](./docs/security/INCIDENT_RESPONSE.md) — handling a compromised host key or JWKS.
 
-## Citing VRP
+## Citing the Vacation Rental Protocol
 
 ```text
 Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com

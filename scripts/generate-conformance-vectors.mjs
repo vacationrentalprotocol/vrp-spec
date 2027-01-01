@@ -19,6 +19,7 @@ import { buildExtensibilityVectors } from "./extensibility-vectors.mjs";
 import { buildHostDomainVectors } from "./host-domain-vectors.mjs";
 import { buildOfferRulesVectors } from "./offer-rules-vectors.mjs";
 import { buildTlogVectors } from "./tlog-vectors.mjs";
+import { buildUcpBookingCases } from "./ucp-booking-cases.mjs";
 import { buildDiscoveryVersionVectors, buildOfferVersionAlgVectors } from "./version-alg-vectors.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -72,3 +73,6 @@ writeJson(
   "examples/conformance/extensibility/vectors.v1.0.json",
   buildExtensibilityVectors(loadPayload("examples/discovery.v0.1.json")),
 );
+
+// Worked example, not a conformance vector (docs/interop/ucp-lodging-booking.md).
+writeJson("examples/ucp-lodging/cases.json", buildUcpBookingCases());

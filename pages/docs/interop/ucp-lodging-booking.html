@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A signed stay offer in a UCP lodging booking: a worked example | Vacation Rental Protocol</title>
+    <meta name="description" content="A guest is shown a price for a stay. A booking session opens. Is it still the same stay at the same price, and does the guest end up on the host's own site?" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Vacation Rental Protocol (VRP)" />
+    <meta property="og:title" content="A signed stay offer in a UCP lodging booking: a worked example" />
+    <meta property="og:description" content="A guest is shown a price for a stay. A booking session opens. Is it still the same stay at the same price, and does the guest end up on the host's own site?" />
+    <meta property="og:url" content="https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="A signed stay offer in a UCP lodging booking: a worked example" />
+    <meta name="twitter:description" content="A guest is shown a price for a stay. A booking session opens. Is it still the same stay at the same price, and does the guest end up on the host's own site?" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking" />
+    <link rel="alternate" type="text/markdown" href="https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking.md" title="Markdown source" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .doc { max-width: 80ch; margin: 0 auto; padding: 2.5rem 1.25rem 6rem; line-height: 1.7; }
+      .doc h1, .doc h2, .doc h3, .doc h4 { line-height: 1.25; margin: 2.2em 0 0.6em; }
+      .doc h1 { margin-top: 0.6em; }
+      .doc pre { overflow-x: auto; padding: 1rem; border-radius: 6px; background: #f4f6f5; }
+      .doc pre code { font-size: 0.85em; }
+      .doc table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; margin: 1em 0; }
+      .doc th, .doc td { border: 1px solid #d8dfdc; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
+      .doc hr { border: 0; border-top: 1px solid #d8dfdc; margin: 2.5rem 0; }
+      .doc blockquote { margin: 1em 0; padding-left: 1rem; border-left: 3px solid #d8dfdc; color: #5c6863; }
+      .doc .doc-meta { font-size: 0.85rem; color: #5c6863; margin: 0 0 1.5rem; }
+      .doc .doc-meta a { color: inherit; }
+      @media (prefers-color-scheme: dark) {
+        .doc pre { background: #171b1a; }
+        .doc th, .doc td, .doc hr, .doc blockquote { border-color: #2a302e; }
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking#techarticle",
+  "headline": "A signed stay offer in a UCP lodging booking: a worked example",
+  "description": "A guest is shown a price for a stay. A booking session opens. Is it still the same stay at the same price, and does the guest end up on the host's own site?",
+  "url": "https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@id": "https://vacationrentalprotocol.com/#website"
+  },
+  "about": {
+    "@id": "https://vacationrentalprotocol.com/#vrp"
+  },
+  "author": {
+    "@type": "Person",
+    "name": "Rouiada Abbas"
+  },
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "encoding": {
+    "@type": "MediaObject",
+    "encodingFormat": "text/markdown",
+    "contentUrl": "https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking.md"
+  },
+  "codeRepository": "https://github.com/vacationrentalprotocol/vrp-spec/blob/main/docs/interop/ucp-lodging-booking.md"
+}
+    </script>
+  </head>
+  <body>
+<header class="site-header">
+      <nav class="top-nav" aria-label="Main navigation">
+        <a class="brand" href="/">VRP</a>
+        <div class="nav-links">
+          <a href="/docs/what-is-vrp">What is VRP?</a>
+          <a href="/docs/source-pack">Source pack</a>
+          <a href="/film">The film</a>
+          <a href="/demo">Watch the agent</a>
+          <a href="/spec/v0.1">Core spec</a>
+          <a href="/spec/v1.0">1.0 candidate</a>
+          <a href="/reference-implementation">Live proof</a>
+          <a href="/verify">Verify offer</a>
+          <a href="/implement">Implement</a>
+          <a href="/implementations">Implementations</a>
+          <a href="/spec/attestations-v0.1">Attestations</a>
+          <a href="/spec/stayintent-discovery-v0.1">StayIntent</a>
+          <a href="/spec/transparency-log-v0.1">Transparency log</a>
+          <a href="/spec/receipt-v1">Receipt</a>
+          <a href="/spec/well-known-uri-v0.1">Well-Known URI</a>
+          <a href="/declarations">Declarations</a>
+          <a href="/docs/interop-and-trust-positioning">Interop</a>
+          <a href="/contexts/v1">Context</a>
+          <a href="/schemas/attestations-v0.1.schema.json">Schema</a>
+        </div>
+      </nav>
+    </header>
+
+    <main class="doc">
+      <p class="doc-meta">Documentation · <a href="https://vacationrentalprotocol.com/docs/interop/ucp-lodging-booking.md">Markdown source</a> · <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/docs/interop/ucp-lodging-booking.md">Edit on GitHub</a> · CC0 1.0</p>
+      <article>
+<h1 id="a-signed-stay-offer-in-a-ucp-lodging-booking-a-worked-example">A signed stay offer in a UCP lodging booking: a worked example</h1>
+<p><strong>Status:</strong> Informative example. It changes nothing in VRP: no requirement, no field, no verification rule. It is not part of the Universal Commerce Protocol (UCP) and has not been reviewed or adopted by it. Where this note and UCP's text differ, UCP's text decides what UCP means. <strong>Author:</strong> Rouiada Abbas, Vacation Rental Protocol <strong>Date:</strong> 2026-12-27 <strong>Uses:</strong> the UCP lodging booking capability, <code>dev.ucp.lodging.booking</code>, a draft, read at <a href="https://github.com/Universal-Commerce-Protocol/ucp/tree/7358f35d075dcd28e4a4898d528c2897965160bf">UCP commit <code>7358f35</code></a> (2026-12-22), and <a href="https://vacationrentalprotocol.com/spec/v0.1">Core VRP v0.1</a>.</p>
+<h2 id="1-the-question">1. The question</h2>
+<p>A guest is shown a price for a stay. A booking session opens. Is it still the same stay at the same price, and does the guest end up on the host's own site?</p>
+<p>UCP makes the booking session authoritative: the Business checks availability and sets the binding total when the session is created. What was shown before that is provisional. The session does not have to say whether it differs from it.</p>
+<p>VRP covers the moment before the session. The host's own domain signs the stay, the total and the booking address, for at most 15 minutes. An agent that keeps the signed offer can compare it with the session.</p>
+<h2 id="2-how-the-two-fit">2. How the two fit</h2>
+<ol><li>The agent asks the host's domain for a signed offer and verifies it (Core §7).</li><li>The agent opens a UCP booking session for the same stay.</li><li>The host answers with its price and <code>status: requires_escalation</code>, which in UCP hands the guest to the Business's own interface at <code>continue_url</code>. In this example that is the host's own site.</li><li>The agent compares the session with the signed offer before it sends the guest on.</li></ol>
+<p>The host is the seller and the guest books and pays on the host's domain. No booking is made and no payment moves in this example.</p>
+<table><thead><tr><th>Signed offer (VRP)</th><th>Booking session (UCP)</th><th>Note</th></tr></thead><tbody><tr><td><code>property.property_id</code></td><td><code>property.id</code></td><td>The node uses one identifier in both.</td></tr><tr><td><code>request.check_in</code>, <code>request.check_out</code></td><td><code>stays[0].stay_dates</code></td><td></td></tr><tr><td><code>request.guests</code></td><td><code>stays[0].occupancy.total</code></td><td>VRP has one guest count. UCP can also give adults and children.</td></tr><tr><td><code>price.currency</code></td><td><code>currency</code></td><td></td></tr><tr><td><code>price.agent_total</code></td><td>the <code>total</code> entry in <code>totals</code></td><td>UCP counts in the currency's minor unit. VRP states its unit in <code>price.minor_unit</code>: 480 with <code>false</code> is 48000 in UCP.</td></tr><tr><td><code>booking.direct_booking_url</code></td><td><code>continue_url</code></td><td>The signed address is the only one a VRP agent sends the guest to (Core §7), so the host returns exactly that address.</td></tr><tr><td><code>booking.offer_id</code></td><td><code>stays[0].id</code></td><td>Not compared. A choice made in this example. UCP says the platform gets the stay's id from an earlier search and leaves the search open.</td></tr><tr><td><code>valid_until</code></td><td><code>expires_at</code></td><td>Not compared. The session here ends when the offer does.</td></tr><tr><td><code>rules.refund_schedule</code></td><td><code>policies</code></td><td>Not compared. UCP can say whether a stay is refundable, but gives deadlines and fees in text.</td></tr></tbody></table>
+<p>The agent can do this with the offer it already holds. <strong>It needs no change in UCP.</strong> It does need the host to use the same identifier and the signed address in both places. UCP does not ask for that: its own examples give each session an address of its own, which this comparison reports as <code>handoff_address</code>.</p>
+<p>If the offer should follow the session to someone else, the session can carry it. UCP lets anyone define an extension under a domain name they control. <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/examples/ucp-lodging/offer-in-booking.schema.json"><code>offer-in-booking.schema.json</code></a> is an example of one, with a single field, <code>vrp_offer</code>. Its name contains <code>example</code> on purpose: it is not published as a capability. In UCP an extension is active only when both sides support it.</p>
+<h2 id="3-three-answers">3. Three answers</h2>
+<table><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody><tr><td><code>matches</code></td><td>The compared fields agree. This result alone does not identify a room.</td></tr><tr><td><code>differs</code></td><td>The session says something else, and the result names the field and both values.</td></tr><tr><td><code>no_comparison</code></td><td>There is nothing usable to compare. No signed offer was kept, it has expired, its signature does not verify, or it comes from another domain; or the session is an error or canceled.</td></tr></tbody></table>
+<p><code>differs</code> does not say who changed what. The host may have signed a newer offer in the meantime, and VRP v0.1 has no link from one offer to the next. The agent asks the host's domain for a new offer and shows the guest what changed.</p>
+<p><code>no_comparison</code> is not a warning about the host. It means that nothing was shown either way.</p>
+<h2 id="4-run-it">4. Run it</h2>
+<p><a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/examples/ucp-lodging/cases.json"><code>cases.json</code></a> has 16 cases: an unchanged session; another price, currency, date, guest count, home, address and website; an altered, an expired and a missing offer; an offer from another domain; two offers in whole currency units; a canceled session; and an offer carried in the session. Everything is made up: the domain is reserved, the key is this repository's public test key, and there is no guest data.</p>
+<p>From a clone of this repository, with Node.js and nothing to install:</p>
+<pre><code>node scripts/verify-ucp-booking.mjs</code></pre>
+<p>The script <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/scripts/verify-ucp-booking.mjs"><code>scripts/verify-ucp-booking.mjs</code></a> runs the 16 cases with <code>compareSession</code>. It also checks the guest's choice as described below.</p>
+<p>Every session in the file, the changed ones included, is valid under UCP's booking schema at the commit named above. That is as expected: a schema checks the shape of a session, not what was shown before it. <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/examples/ucp-lodging/check_ucp_format.py"><code>check_ucp_format.py</code></a> repeats that check against a copy of UCP that you download yourself.</p>
+<h3 id="when-the-guest-chose-a-type-of-accommodation">When the guest chose a type of accommodation</h3>
+<p>A guest chose the entire home. The session now says double room at the same property, for the same dates and total. The fields compared by <code>compareSession</code> can all agree. The signed offer in this example has no accommodation type.</p>
+<p>An agent that knows the choice can keep it with the verified offer <strong>before</strong> opening the session. The following values come from the example. The agent takes the identifiers from the original selection, independently of the response.</p>
+<pre><code>const choice = {
+  offerJws: savedOfferJws,
+  propertyId: &quot;example-property&quot;,
+  accommodationTypeId: &quot;entire-home&quot;
+}
+
+// After the booking response arrives, use the same input as compareSession.
+const result = compareSelectedAccommodation(input, choice)</code></pre>
+<p>The additional check requires the same offer, a shared property ID and one stay. It compares the saved type with <code>stays[0].accommodation_type.id</code> exactly. A switch to <code>double-room</code> gives <code>differs</code>. A missing choice or type, or a choice tied to another offer, gives <code>no_comparison</code>. In either case the agent should ask the guest to check the choice before continuing.</p>
+<p>A match includes the guest's saved type. It does not show which physical room the guest will get. Two double rooms can share a type.</p>
+<h2 id="5-what-this-does-not-show">5. What this does not show</h2>
+<ul><li>That any AI service makes this comparison today.</li><li>What the guest was actually shown, or that the guest accepted it.</li><li>That the host's offer was a firm commitment, or that the home is still free.</li><li>What was signed, once the domain no longer publishes the key and nobody kept it (Core §3.1).</li><li>Which cancellation terms apply. They are not compared here.</li><li>How a stay is found. Nothing here ranks or compares homes.</li></ul>
+<h2 id="references">References</h2>
+<ul><li><a href="https://vacationrentalprotocol.com/spec/v0.1">Core VRP v0.1</a>: §3.1, §5, §5.1, §6 and §7</li><li><a href="https://vacationrentalprotocol.com/docs/interop-and-trust-positioning">Interop and trust positioning</a></li><li>UCP at commit <code>7358f35</code>: <a href="https://github.com/Universal-Commerce-Protocol/ucp/blob/7358f35d075dcd28e4a4898d528c2897965160bf/docs/specification/lodging/booking/index.md">booking capability</a>, <a href="https://github.com/Universal-Commerce-Protocol/ucp/blob/7358f35d075dcd28e4a4898d528c2897965160bf/docs/specification/overview/index.md">extensions</a></li><li><a href="https://github.com/Universal-Commerce-Protocol/ucp/discussions/812">UCP discussion 812</a>, where the question of what should follow a price into the session is discussed</li></ul>
+<h2 id="license">License</h2>
+<p>This document is specification text: <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/LICENSE">CC0 1.0</a> (public domain). The code and the cases are <a href="https://github.com/vacationrentalprotocol/vrp-spec/blob/main/LICENSE-CODE">Apache-2.0</a>.</p>
+      </article>
+    </main>
+  </body>
+</html>

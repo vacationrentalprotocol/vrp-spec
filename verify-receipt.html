@@ -311,6 +311,11 @@
           if (parts.length !== 3) throw new Error("Not a compact JWS (expected three dot-separated parts).");
           var header = decodePart(parts[0]);
           if (header.alg !== "EdDSA") throw new Error("Unexpected JWS alg: " + header.alg);
+          // RFC 7515 §4.1.11: every name in crit is an extension the verifier
+          // must understand and support. This page supports none, so a header
+          // that carries crit, well-formed or not, is refused before any key is
+          // tried: the receipt, each attestation and the log's signed tree head.
+          if (Object.prototype.hasOwnProperty.call(header, "crit")) throw new Error("The JWS header marks " + JSON.stringify(header.crit) + " as critical (crit). This verifier supports no critical extension (RFC 7515 §4.1.11).");
           var payload = decodePart(parts[1]);
           var data = new TextEncoder().encode(parts[0] + "." + parts[1]);
           var sig = b64urlToBytes(parts[2]);

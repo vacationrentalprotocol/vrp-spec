@@ -58,6 +58,7 @@ const ROUTES = [
   ["/spec/attestation-status-bitstring-v0.1", "spec/attestation-status-bitstring-v0.1.md"],
   ["/docs/interop-and-trust-positioning", "docs/interop-and-trust-positioning.md"],
   ["/docs/interop/cm-ai-docking-port", "docs/interop/cm-ai-docking-port.md"],
+  ["/docs/interop/ucp-lodging-booking", "docs/interop/ucp-lodging-booking.md"],
   ["/docs/agent-guide", "docs/agent-guide.md"],
   ["/docs/implement-vrp", "docs/implement-vrp.md"],
   ["/docs/implement-attestations", "docs/implement-attestations.md"],

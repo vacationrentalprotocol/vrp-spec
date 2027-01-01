@@ -9,17 +9,26 @@
       content="Vacation Rental Protocol (VRP): the open standard behind every VRP vacation rental. Stay offers signed by the host's own domain, verifiable over HTTPS."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Vacation Rental Protocol (VRP)" />
-    <meta property="og:title" content="Vacation Rental Protocol (VRP)" />
-    <meta property="og:description" content="Vacation Rental Protocol (VRP): the open standard behind every VRP vacation rental. Stay offers signed by the host's own domain, verifiable over HTTPS." />
+    <meta property="og:site_name" content="Vacation Rental Protocol" />
+    <meta property="og:title" content="Vacation Rental Protocol" />
+    <meta property="og:description" content="Verify that a stay offer came from the host’s own domain and hasn’t been altered." />
     <meta property="og:url" content="https://vacationrentalprotocol.com/" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Vacation Rental Protocol (VRP)" />
-    <meta name="twitter:description" content="Vacation Rental Protocol (VRP): the open standard behind every VRP vacation rental. Stay offers signed by the host's own domain, verifiable over HTTPS." />
+    <meta property="og:image" content="https://vacationrentalprotocol.com/assets/vacation-rental-protocol.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta property="og:image:alt" content="Vacation Rental Protocol" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://vacationrentalprotocol.com/assets/vacation-rental-protocol.png" />
+    <meta name="twitter:image:alt" content="Vacation Rental Protocol" />
+    <meta name="twitter:title" content="Vacation Rental Protocol" />
+    <meta name="twitter:description" content="Verify that a stay offer came from the host’s own domain and hasn’t been altered." />
     <meta name="robots" content="index,follow" />
     <meta name="msvalidate.01" content="62716EECB696EBA22C09A8CB9B6B65D9" />
     <meta name="google-site-verification" content="qOYAGZ1oArEq_6_AiOwywnQK9J9zzNDlLDgA1HXA7W0" />
     <link rel="canonical" href="https://vacationrentalprotocol.com/" />
+    <link rel="api-catalog" href="/.well-known/api-catalog" type="application/linkset+json" />
+    <link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="application/ld+json">
@@ -67,6 +76,11 @@
         ]
       }
     </script>
+    <style>
+      .film-player { width: min(900px, 100%); margin: auto; container-type: inline-size }
+      .film-player iframe { display: block; width: 100%; height: calc(56.25cqw + 56px); border: 0; border-radius: 16px; background: #14201e }
+      @container (max-width: 590px) { .film-player iframe { height: 600px } }
+    </style>
   </head>
   <body>
     <header class="site-header">
@@ -98,7 +112,7 @@
     <main>
       <section class="intro">
         <div class="intro-copy">
-          <p class="eyebrow">Public draft v0.1 &middot; updated 2026-11-15</p>
+          <p class="eyebrow">Public draft v0.1 &middot; updated 2027-01-01</p>
           <h1>Vacation Rental Protocol</h1>
           <p class="lead">
             An open protocol for host-domain signed vacation rental offers.
@@ -133,19 +147,15 @@
       </section>
 
       <section class="band" style="text-align: center">
-        <p class="eyebrow">The 20-second film</p>
-        <h2 style="margin-top: 6px">Watch an agent verify a signed stay offer</h2>
+        <p class="eyebrow">The 40-second film</p>
+        <h2 style="margin-top: 6px">From host answers to a verified offer</h2>
         <p style="max-width: 62ch; margin: 10px auto 22px">
-          A guest asks. An agent finds the property on the open web. The host's
-          own domain signs the offer — and it's verified in your browser. No
-          marketplace, no gatekeeper.
+          Follow the host’s yes, no and unanswered question into a signed stay offer.
+          Watch an agent verify which answers it can quote.
         </p>
-        <iframe
-          src="/film"
-          title="VRP — the film: verify a signed stay offer"
-          loading="lazy"
-          style="width: min(900px, 100%); aspect-ratio: 16 / 9; border: 0; border-radius: 16px; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35); display: block; margin: 0 auto; background: #060d18"
-        ></iframe>
+        <div class="film-player">
+          <iframe src="/film" title="VRP film — from host answers to a verified offer" loading="lazy"></iframe>
+        </div>
         <p style="margin-top: 20px">
           <a
             href="/film"
@@ -307,8 +317,8 @@
             <span>Host discovery</span>
             <code>villaakerlyckan.se/.well-known/vacation-rental.json</code>
           </a>
-          <a href="https://villaakerlyckan.se/api/verified-stay-offer?check_in=2026-11-24&amp;check_out=2026-11-26&amp;guests=2">
-            <span>Signed verified stay offer</span>
+          <a href="/verify?host=villaakerlyckan.se">
+            <span>Signed verified stay offer (fetch and verify it in your browser)</span>
             <code>/api/verified-stay-offer</code>
           </a>
           <a href="/docs/first-mover-evidence-memo">
@@ -331,6 +341,11 @@
           Vacation Rental Protocol is a participant in the
           <a href="https://www.w3.org/community/agent-conformance/participants">W3C Agent Conformance and Benchmarking Community Group</a>
           (Rouiada Abbas).
+        </p>
+        <p>
+          <a href="https://datatracker.ietf.org/doc/draft-abbas-vrp-offer-verification/">VRP offer verification</a>
+          was submitted to the IETF as an individual Internet-Draft (work in
+          progress) by Rouiada Abbas.
         </p>
       </section>
       <section class="resources">
@@ -359,6 +374,11 @@
         <p>
           Specification text is CC0-1.0 (public domain); the reference code is
           Apache-2.0 with a royalty-free patent non-assertion.
+        </p>
+        <p>
+          <a href="https://github.com/sponsors/HemmaBo-se">Sponsor VRP development</a>.
+          Sponsorship goes to Rouiada Abbas, author and lead maintainer. It is
+          voluntary and gives no say over the specification.
         </p>
       </section>
     </main>

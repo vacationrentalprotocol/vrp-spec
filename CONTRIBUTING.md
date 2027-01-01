@@ -26,6 +26,22 @@ The step says when the period ends and whose approval is missing. A scheduled
 workflow (`review-period-recheck.yml`) runs the step again when the period has
 passed or a maintainer has reviewed.
 
+## The changelog
+
+[`CHANGELOG.md`](./CHANGELOG.md) lists every change to the protocol text, the
+files under `spec/`, `schemas/` and `contexts/`. CI enforces it
+(`scripts/check-changelog.mjs`, the step "Changelog" in the required check
+"JSON and schema validation"):
+
+- A pull request that changes a file under `spec/`, `schemas/` or `contexts/`
+  adds a row at the top of the table, in the same pull request. The row gives
+  the date (UTC), the kind in bold (Added, Changed, Correction or Editorial)
+  and what changed, every changed document, and a link to the pull request.
+- A published row is not rewritten. A mistake in a row is put right by a new
+  row at the top.
+
+The step prints the row it expects when one is missing.
+
 ## Design Principles
 
 - Host-owned domains are the source of truth.

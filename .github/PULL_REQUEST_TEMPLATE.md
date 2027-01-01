@@ -27,5 +27,6 @@ repository — a PR here should only add a row to IMPLEMENTATIONS.md
 
 - [ ] `npm test` passes locally
 - [ ] Any change to normative requirements or signing/verification semantics is recorded in an ADR
+- [ ] A change under `spec/`, `schemas/` or `contexts/` has its row at the top of the table in `CHANGELOG.md`
 - [ ] No change makes VRP depend on a central issuer, registry, or gatekeeper (ADR 0002)
 - [ ] Relative links resolve and new/changed JSON validates against its schema

@@ -1,0 +1,29 @@
+# Citation File Format (https://citation-file-format.github.io), version 1.2.0.
+# GitHub reads this file and shows "Cite this repository" on the repository page.
+#
+# The citation line, the same on vacationrentalprotocol.com, in llms.txt and in
+# CHANGELOG.md (scripts/check-changelog.mjs keeps them the same):
+#
+#   Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com
+#
+# The specification text is CC0-1.0 (LICENSE). The reference code and the test
+# vectors in this repository are Apache-2.0 (LICENSE-CODE).
+cff-version: 1.2.0
+message: "To cite the Vacation Rental Protocol, use: Rouiada Abbas, Vacation Rental Protocol, CC0, https://vacationrentalprotocol.com"
+title: "Vacation Rental Protocol"
+authors:
+  - family-names: "Abbas"
+    given-names: "Rouiada"
+version: "0.1"
+url: "https://vacationrentalprotocol.com"
+repository-code: "https://github.com/vacationrentalprotocol/vrp-spec"
+preferred-citation:
+  type: standard
+  title: "Vacation Rental Protocol"
+  authors:
+    - family-names: "Abbas"
+      given-names: "Rouiada"
+  version: "0.1"
+  year: 2026
+  license: CC0-1.0
+  url: "https://vacationrentalprotocol.com"

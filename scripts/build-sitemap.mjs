@@ -45,6 +45,7 @@ const ROUTES = [
   ["/declarations", "declarations.html"],
   ["/implement", "implement.html"],
   ["/implementations", "IMPLEMENTATIONS.md"],
+  ["/changelog", "CHANGELOG.md"],
   ["/film", "film.html"],
   ["/demo", "demo.html"],
   ["/docs/first-mover-evidence-memo", "docs/first-mover-evidence-memo.md"],

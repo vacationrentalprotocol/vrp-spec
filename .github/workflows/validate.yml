@@ -48,6 +48,18 @@ jobs:
         if: github.event_name == 'pull_request'
         run: npm run check-sitemap
 
+      # CHANGELOG.md lists every change to the protocol text (spec/, schemas/,
+      # contexts/). A pull request that changes the text adds its row, and a
+      # published row is not rewritten. npm test checks the rows' form; this
+      # step compares with the base branch, so it needs git.
+      - name: Changelog (a change to the protocol text has its row; published rows stand)
+        if: github.event_name == 'pull_request'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git fetch origin ${{ github.base_ref }}
+          node scripts/check-changelog.mjs origin/${{ github.base_ref }}
+
       # GOVERNANCE.md §4: a substantive change (spec/, schemas/, contexts/,
       # docs/adr/, GOVERNANCE.md) waits seven days and two maintainer
       # approvals. This job is a required check, so the step keeps the merge

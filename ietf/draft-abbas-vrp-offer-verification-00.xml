@@ -19,7 +19,10 @@
         <uri>https://vacationrentalprotocol.com</uri>
       </address>
     </author>
-    <date year="2026" month="November" day="4"/>
+    <!-- Planned submission date. Check it on the day of submission and set
+         it to that day; xml2rfc warns when it is more than 3 days from the
+         day it runs. -->
+    <date year="2026" month="November" day="15"/>
     <keyword>vacation rental</keyword>
     <keyword>signed offers</keyword>
     <keyword>well-known URI</keyword>
@@ -30,17 +33,23 @@
     <abstract>
       <t>The Vacation Rental Protocol (VRP) lets an AI agent or other
       client verify, directly from a vacation-rental host's own domain and
-      with no intermediary, that a stay offer is authentic, currently
-      available, and exactly priced.  A host domain publishes a discovery
-      document at a well-known URI, an Ed25519 key set, and signed stay
-      offers (compact JSON Web Signatures).  Verification requires no
-      central registry, issuer, accreditation program, or gatekeeper:
-      control of the host domain is the root of trust.</t>
+      with no intermediary, that a stay offer was signed by a key that
+      domain publishes, has not been altered, and is within its stated
+      lifetime.  The signed offer carries the host domain's own statements
+      of availability and exact price for the stay asked for.  A valid
+      signature proves the provenance and integrity of those statements;
+      it does not guarantee that the stay is in fact available.  A host
+      domain publishes a discovery document at a well-known URI, an
+      Ed25519 key set, and signed stay offers (compact JSON Web
+      Signatures).  Verification requires no central registry, issuer,
+      accreditation program, or gatekeeper: control of the host domain is
+      the root of trust.</t>
       <t>This document specifies the discovery document, key publication
       and rotation, the signed verified stay offer, and the verification
       procedure, including fail-closed behavior and a three-state
-      verification model.  It also registers the "vacation-rental.json"
-      well-known URI suffix.</t>
+      verification model.  It also describes the existing provisional
+      registration of the "vacation-rental.json" well-known URI
+      suffix.</t>
     </abstract>
   </front>
 
@@ -48,15 +57,21 @@
 
     <section anchor="intro">
       <name>Introduction</name>
-      <t>Buyer-side building blocks for agent-mediated commerce - agent
-      identity, payment authorization, and checkout - are being addressed
-      in multiple venues.  The seller side of the transaction has no
-      equivalent: when an AI agent finds a vacation-rental offer, nothing
-      lets it verify from the seller's own domain that the offer is
-      genuine, that the price is the exact amount the guest will pay, and
-      that the booking URL actually belongs to the seller.  Agents today
-      either trust an aggregator's word or forward unverified prose.</t>
-      <t>VRP closes that gap for one concrete vertical, vacation rentals,
+      <t>When an AI agent or other client presents a vacation-rental stay
+      offer to a guest, the guest relies on three things: that the offer
+      comes from the host's own domain, that the price shown is the price
+      that domain stated, and that the booking URL is on that domain.
+      This document specifies how a client checks each of the three.  A
+      signature that verifies against the key set the host domain
+      publishes shows that a key published by that domain signed exactly
+      these terms, the price among them, and that they have not been
+      altered.  Separate checks confirm that the offer names the domain
+      whose discovery document the client fetched
+      (<xref target="safe-to-quote"/>) and that the booking URL is on that
+      domain (<xref target="booking-url"/>).  A valid signature proves the
+      provenance and integrity of those statements; it does not guarantee
+      that the stay is in fact available.</t>
+      <t>VRP does this for one concrete vertical, vacation rentals,
       with deliberately boring machinery: a well-known discovery document
       (<xref target="discovery"/>), a published Ed25519 key set
       (<xref target="jwks"/>), and stay offers signed as compact JSON Web
@@ -500,9 +515,11 @@ https://{host-domain}/.well-known/jwks.json
           <tt>adjustments[].amount</tt>, the <tt>reconciliation</tt>
           sums).  <tt>true</tt>: integers in the currency's minor unit
           (cents): <tt>29100</tt> is 291.00 EUR.  <tt>false</tt>: whole
-          currency units: <tt>8930</tt> is 8 930 SEK.  The flag applies
-          to the whole <tt>price</tt> object; a consumer reads it before
-          it quotes, converts or displays an amount.</dd>
+          currency units: <tt>8930</tt> is 8 930 SEK.  The offer schema
+          of this protocol version <xref target="VRP-SPEC"/> requires the
+          flag, and it applies to the whole <tt>price</tt> object; a
+          consumer reads it before it quotes, converts or displays an
+          amount.</dd>
         </dl>
       </section>
 
@@ -524,22 +541,17 @@ https://{host-domain}/.well-known/jwks.json
           other host: another name under the node's domain, another
           node's domain, a name under a platform, catalog, marketplace or
           operator domain, an OTA, a link shortener or a redirector.  A
-          verifier that cannot confirm that the URL host is the offer's
-          <tt>canonical_domain</tt> or <tt>www.</tt> followed by it
-          <bcp14>MUST</bcp14> treat the direct booking URL as unknown
-          (<xref target="three-state"/>) and <bcp14>MUST NOT</bcp14>
-          route booking to it.</li>
+          verifier that cannot confirm that it is a node URL
+          (<xref target="node-url"/>) <bcp14>MUST</bcp14> treat the direct
+          booking URL as unknown (<xref target="three-state"/>) and
+          <bcp14>MUST NOT</bcp14> route booking to it.</li>
           <li>The URL <bcp14>SHOULD</bcp14> encode the quoted stay so the
           booking page opens pre-filled for the same stay.  The
           <bcp14>RECOMMENDED</bcp14> query parameters are
           <tt>checkIn</tt> (<tt>YYYY-MM-DD</tt>, matching
           <tt>request.check_in</tt>), <tt>checkOut</tt>
           (<tt>YYYY-MM-DD</tt>, matching <tt>request.check_out</tt>), and
-          <tt>guests</tt> (integer, matching <tt>request.guests</tt>).
-          Note that the URL query parameters use these exact names; they
-          intentionally differ in style from the offer-request parameter
-          names and implementations <bcp14>MUST NOT</bcp14> normalize one
-          convention into the other.</li>
+          <tt>guests</tt> (integer, matching <tt>request.guests</tt>).</li>
           <li>The URL <bcp14>MAY</bcp14> include an offer reference
           identifier (for example an <tt>offer</tt> query parameter) so
           the node can correlate the click with the signed offer it
@@ -720,8 +732,8 @@ https://{host-domain}/.well-known/jwks.json
         </ul>
         <t>Verifiers <bcp14>MUST NOT</bcp14>:</t>
         <ul spacing="compact">
-          <li>Invent discounts, savings, promo codes, cross-channel
-          comparisons, or price reductions.</li>
+          <li>Invent discounts, savings, promo codes, OTA comparisons, or
+          price reductions.</li>
           <li>Say the stay is bookable unless
           <tt>availability.available</tt> is true and agent permission
           allows quoting.</li>
@@ -786,11 +798,15 @@ https://{host-domain}/.well-known/jwks.json
           <tt>rules.refund_schedule</tt>.  Tampering with any of them
           invalidates the same signature.</dd>
           <dt>Attested:</dt>
-          <dd>Host-declared claims (amenities, policies) published in the
-          node's discovery document or companion attestation documents.
-          Actionable as the host's explicit statement - including
-          negations - but not cryptographically bound to a specific quote
-          moment.  Absence is unknown, never a yes or a no.</dd>
+          <dd>Host-declared tri-state claims (amenities, policies)
+          published in the node's discovery document and optionally as a
+          <tt>VRPPropertyAttestedClaimsCredential</tt> (defined in
+          Section 5.5 of the portable attestations specification in the
+          protocol repository <xref target="VRP-SPEC"/>).  Actionable as
+          the host's explicit
+          statement - including negations ("cats are not allowed") - but
+          not cryptographically bound to a specific purchase moment.
+          Absence is unknown, never a yes or a no.</dd>
           <dt>Reputational:</dt>
           <dd>Review aggregates, stay history, and similar evidence about
           past experience.  A verifier <bcp14>MAY</bcp14> cite it
@@ -802,10 +818,13 @@ https://{host-domain}/.well-known/jwks.json
         editorial: the class follows from where the value was read, not
         from how any surface phrases it.  Read from inside the offer JWS
         payload (after signature verification): verifiable.  Read from
-        the discovery document or an attestation document: attested.
-        Read from review data: reputational.  A value that appears in
-        more than one place carries the class of the surface it was
-        actually read from.  If a host asserts something outside the
+        the discovery document's claims or an attestation credential:
+        attested.  Read from review data: reputational.  A value that
+        appears in more than one place carries the class of the surface
+        it was actually read from: reading an amenity from the discovery
+        document never inherits the offer's signature, even when the same
+        value also happens to appear inside a signed offer.  If a host
+        asserts something outside the
         signed payload - in prose, marketing copy, or an unsigned field -
         a renderer <bcp14>MUST</bcp14> treat it as attested at best,
         regardless of wording: language like "verified", "guaranteed", or
@@ -843,9 +862,9 @@ https://{host-domain}/.well-known/jwks.json
       domains, shorteners, or redirectors, integrity solely from the
       enclosing JWS - exist to prevent a tampered or substituted offer
       from routing a guest's booking, and its payment, to an attacker.</t>
-      <t>Amplification.  Refresh-on-miss (<xref target="refresh"/>) is
-      rate-limited per domain by conforming verifiers so that a stream of
-      offers bearing unknown key identifiers cannot be used to drive
+      <t>Amplification.  <xref target="refresh"/> asks verifiers to
+      rate-limit or coalesce refresh-on-miss per domain, so that a stream
+      of offers bearing unknown key identifiers cannot be used to drive
       traffic against a node's JWKS endpoint.</t>
       <t>What a valid signature proves.  A signature that verifies
       against the host domain's JWKS proves that a key the domain
@@ -921,9 +940,12 @@ https://{host-domain}/.well-known/jwks.json
 
     <section anchor="privacy">
       <name>Privacy Considerations</name>
-      <t>The discovery document and JWKS are public, machine-readable,
-      site-wide metadata.  They <bcp14>MUST NOT</bcp14> contain guest
-      personal data or secrets.</t>
+      <t>The discovery document and the JWKS describe the site and its
+      keys; they are public, machine-readable, site-wide metadata.  The
+      discovery document <bcp14>MUST NOT</bcp14> contain guest personal
+      data or secrets.  The JWKS carries public keys only
+      (<xref target="jwks"/>); this document states no separate rule for
+      it.</t>
       <t>A verified stay offer echoes the requested dates and guest
       count.  Offers are short-lived by design (<tt>valid_until</tt>),
       and verification is unauthenticated: fetching the discovery
@@ -945,27 +967,32 @@ https://{host-domain}/.well-known/jwks.json
 
     <section anchor="iana">
       <name>IANA Considerations</name>
-      <t>IANA is requested to register the following entry in the
-      "Well-Known URIs" registry <xref target="RFC8615"/>:</t>
+      <t>This document requests no action from IANA.  The
+      <tt>vacation-rental.json</tt> well-known URI suffix is already
+      registered in the "Well-Known URIs" registry
+      <xref target="RFC8615"/>.  The entry, as the registry read on
+      2026-11-13:</t>
       <dl newline="false" spacing="normal">
         <dt>URI suffix:</dt>
         <dd>vacation-rental.json</dd>
-        <dt>Change controller:</dt>
-        <dd>Vacation Rental Protocol (VRP) - Rouiada Abbas;
-        hello@vacationrentalprotocol.com</dd>
-        <dt>Specification document(s):</dt>
-        <dd>This document, <xref target="discovery"/>.</dd>
+        <dt>Reference:</dt>
+        <dd>https://vacationrentalprotocol.com/spec/well-known-uri-v0.1</dd>
         <dt>Status:</dt>
         <dd>provisional</dd>
-        <dt>Related information:</dt>
-        <dd>Existing deployments additionally serve the same resource at
-        the transition alias suffix
-        <tt>vacation-rental-protocol.json</tt>; clients
-        <bcp14>SHOULD</bcp14> use <tt>vacation-rental.json</tt>
-        (<xref target="discovery-alias"/>).  An open registration request
-        for this suffix predates this document; see
-        <eref target="https://github.com/protocol-registries/well-known-uris/issues/93"/>.</dd>
+        <dt>Change controller:</dt>
+        <dd>Rouiada Abbas</dd>
+        <dt>Date registered:</dt>
+        <dd>2026-08-19</dd>
       </dl>
+      <t><xref target="discovery"/> of this document describes the same
+      resource as the registered reference.  The registration request is
+      recorded at
+      <eref target="https://github.com/protocol-registries/well-known-uris/issues/93"/>.</t>
+      <t>Existing deployments additionally serve the same resource at
+      the transition alias suffix
+      <tt>vacation-rental-protocol.json</tt>, which is not registered;
+      clients <bcp14>SHOULD</bcp14> use <tt>vacation-rental.json</tt>
+      (<xref target="discovery-alias"/>).</t>
       <t>The suffix names a descriptive discovery resource for one
       vertical (a vacation-rental node's site-wide configuration), in the
       naming style of other descriptive well-known resources; it is
@@ -1191,25 +1218,35 @@ https://{host-domain}/.well-known/jwks.json
       <t>This section records the status of known implementations of the
       protocol defined by this specification, per
       <xref target="RFC7942"/>.</t>
-      <t>One implementation is live at the time of writing: a reference
-      implementation operating a production node that serves the
-      discovery document at the well-known URI, the Ed25519 JWKS, and
-      signed verified stay offers with direct booking URLs, exercising
-      every normative requirement of this document.  Machine-readable
-      JSON Schemas for the discovery document, JWKS, and signed offer,
-      together with executable conformance vectors (including negative
-      cases: tampered signature, expired window, malformed
-      attestations), are published in the protocol repository
-      <xref target="VRP-SPEC"/>.  Specification text is dedicated to the
-      public domain (CC0 1.0); reference code and conformance vectors are
+      <t>At the time of writing (November 2026), the protocol repository
+      <xref target="VRP-SPEC"/> lists a reference implementation (a
+      verifier, and a production node that serves the discovery document
+      at the well-known URI, the Ed25519 JWKS, and signed verified stay
+      offers with direct booking URLs); a signing node developed and
+      operated by a party with no affiliation to the reference
+      implementer, whose operator has been one of the maintainers of the
+      protocol repository since October 2026; and a verifier developed by
+      a party unrelated to the reference implementer, which checks the
+      offer signature against the published key and the offer's expiry
+      time.  The repository also keeps a draft implementation report,
+      prepared for the decision on a later version of the protocol and
+      measured against requirements of VRP v0.1.  For the requirements
+      assessed, the report records implementation results with dated
+      measurements or source references, and identifies gaps in
+      independent implementation.  Machine-readable JSON Schemas for the
+      discovery document,
+      JWKS, and signed offer, together with executable conformance
+      vectors (including negative cases: tampered signature, expired
+      window, malformed attestations), are published in the same
+      repository.  Specification text is dedicated to the public domain
+      (CC0 1.0); reference code and conformance vectors are
       Apache-2.0.</t>
     </section>
 
     <section anchor="ack" numbered="false">
       <name>Acknowledgements</name>
-      <t>Thanks to the operators of the first live node for exercising
-      every failure mode of this protocol against a real property before
-      this document was written down.</t>
+      <t>Thanks to the developers of the independent signing node and of
+      the independent verifier listed in the protocol repository.</t>
     </section>
   </back>
 </rfc>
